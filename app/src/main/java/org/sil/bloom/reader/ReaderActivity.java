@@ -42,7 +42,7 @@ public class ReaderActivity extends BaseActivity implements MessageReceiver {
         setContentView(R.layout.activity_reader);
         mBrowser = this.findViewById(R.id.bloom_player);
 
-        if (!WebViewVersion.isAtLeast(mBrowser, WebViewVersion.READER_MINIMUM)) {
+        if (!WebViewVersion.isAtLeast(this, WebViewVersion.READER_MINIMUM)) {
             Intent intent = new Intent(this, NeedNewerWebViewActivity.class);
             startActivity(intent);
             // It's not obvious what we should do with THIS activity, which as things stand the

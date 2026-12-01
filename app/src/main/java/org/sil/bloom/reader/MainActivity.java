@@ -29,7 +29,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
-import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -128,11 +127,10 @@ public class MainActivity extends BaseActivity
     @Override
     public void onAttachedToWindow() {
         super.onAttachedToWindow();
-        // This happens at startup, rather like onCreate, but later. However, putting the following code in
-        // onCreate() produces crashes on some devices. I think it is because 'this' is not
-        // sufficiently initialized to pass to the WebView constructor. A stack overflow article
-        // suggested putting it in this method instead, and it seems to fix the problem.
-        if (!WebViewVersion.isAtLeast(new WebView(this), WebViewVersion.READER_MINIMUM)) {
+        // This happens at startup, rather like onCreate, but later. Checking the WebView from
+        // onCreate() crashed on some devices ('this' did not seem sufficiently initialized for
+        // WebView to start up), so the check runs here.
+        if (!WebViewVersion.isAtLeast(this, WebViewVersion.READER_MINIMUM)) {
             Intent intent = new Intent(this, NeedNewerWebViewActivity.class);
             startActivity(intent);
             // We'll continue and start up regularly, but the message will show again

@@ -32,7 +32,7 @@ public class BloomLibraryActivity extends BaseActivity implements MessageReceive
 
         // Check before setContentView: inflating the layout creates a DownloadsView, which
         // registers itself and a receiver that are only cleaned up once it is attached to a window.
-        if (!WebViewVersion.isAtLeast(WebSettings.getDefaultUserAgent(this), WebViewVersion.LIBRARY_MINIMUM)) {
+        if (!WebViewVersion.isAtLeast(this, WebViewVersion.LIBRARY_MINIMUM)) {
             // Unlike ReaderActivity, there is nothing useful this activity can show without a new
             // enough WebView, so replace it with the warning; 'back' then returns to the book list.
             startActivity(new Intent(this, NeedNewerWebViewActivity.class));

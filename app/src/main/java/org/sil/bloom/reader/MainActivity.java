@@ -132,7 +132,7 @@ public class MainActivity extends BaseActivity
         // onCreate() produces crashes on some devices. I think it is because 'this' is not
         // sufficiently initialized to pass to the WebView constructor. A stack overflow article
         // suggested putting it in this method instead, and it seems to fix the problem.
-        if (!ReaderActivity.haveCurrentWebView(new WebView(this))) {
+        if (!WebViewVersion.isAtLeast(new WebView(this), WebViewVersion.READER_MINIMUM)) {
             Intent intent = new Intent(this, NeedNewerWebViewActivity.class);
             startActivity(intent);
             // We'll continue and start up regularly, but the message will show again

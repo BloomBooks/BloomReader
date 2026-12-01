@@ -1,6 +1,7 @@
 package org.sil.bloom.reader;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -28,6 +29,16 @@ public class BloomLibraryActivity extends BaseActivity implements MessageReceive
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Check before setContentView: inflating the layout creates a DownloadsView, which
+        // registers itself and a receiver that are only cleaned up once it is attached to a window.
+        if (!WebViewVersion.isAtLeast(this, WebViewVersion.LIBRARY_MINIMUM)) {
+            // Unlike ReaderActivity, there is nothing useful this activity can show without a new
+            // enough WebView, so replace it with the warning; 'back' then returns to the book list.
+            startActivity(new Intent(this, NeedNewerWebViewActivity.class));
+            finish();
+            return;
+        }
 
         // Adds back and home buttons
         ActionBar actionBar = getSupportActionBar();

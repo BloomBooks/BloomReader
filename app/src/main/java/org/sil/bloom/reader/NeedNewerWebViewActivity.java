@@ -4,11 +4,13 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.WebView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -34,7 +36,7 @@ public class NeedNewerWebViewActivity extends AppCompatActivity {
                 try {
                     Intent intent = new Intent();
                     intent.setAction(Intent.ACTION_VIEW);
-                    intent.setData(Uri.parse("market://details?id=com.google.android.webview"));
+                    intent.setData(Uri.parse("market://details?id=" + currentWebViewPackage()));
                     startActivity(intent);
                 } catch (ActivityNotFoundException e) {
                     // This happens on some emulators...typically not on real devices, which tend
@@ -44,6 +46,18 @@ public class NeedNewerWebViewActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    // The Play Store package to update. On Android 7-9 the WebView can be Chrome rather than
+    // Android System WebView, and updating the one that isn't in use changes nothing.
+    // Android 7 has no API to ask, so it gets Android System WebView.
+    private static String currentWebViewPackage() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            PackageInfo current = WebView.getCurrentWebViewPackage();
+            if (current != null)
+                return current.packageName;
+        }
+        return "com.google.android.webview";
     }
 
     public void restartClicked(View view) {

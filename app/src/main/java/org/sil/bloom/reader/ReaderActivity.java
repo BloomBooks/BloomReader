@@ -30,9 +30,13 @@ public class ReaderActivity extends BaseActivity implements MessageReceiver {
 
     private long mTimeStarted;
 
+    // True if the WebView is new enough for bloom-player (reading books).
     public static boolean haveCurrentWebView(WebView browser) {
-        String agent = browser.getSettings().getUserAgentString();
+        return haveWebViewAtLeast(browser.getSettings().getUserAgentString(), MINIMUM_CHROME_VERSION);
+    }
 
+    // True if a WebView user agent shows a Lollipop+ WebView of at least the given Chrome version.
+    public static boolean haveWebViewAtLeast(String agent, int minimumChromeVersion) {
         // We're looking for something like
         // Mozilla/5.0 (Linux; Android 11; moto g(8) power Build/RPES31.Q4U-47-35-12; wv)...
         // If we don't find the wv at the end of the Mozilla section, we need a newer WebView.
@@ -75,14 +79,22 @@ public class ReaderActivity extends BaseActivity implements MessageReceiver {
         // current version of Chrome, it's likely that most users have something much more recent
         // than 51, so I think it's reasonable to just use that until we have better data.
         //
-        // Later (Oct 2022): we now require 54 for app-hosted bloomlibrary.org. Object.entries, at least, needs 54.
+        // The minimums themselves are MINIMUM_CHROME_VERSION here, for reading books (bloom-player),
+        // and BloomLibraryActivity.MINIMUM_CHROME_VERSION, for the app-hosted Bloom Library.
         Pattern p = Pattern.compile("Chrome/(\\d+)\\."); //"Chrome/(\\d*)\\."
         Matcher m = p.matcher(agent);
         if (!m.find())
             return false;
         int version = Integer.parseInt(m.group(1));
-        return version >= 54;
+        return version >= minimumChromeVersion;
     }
+
+    // The oldest WebView (Chrome) version that bloom-player supports. It must match the
+    // "browserslist" entry in bloom-player's package.json ("chrome 54"); bloom-player's AGENTS.md
+    // ("Browser support") lists every place that changes with it, this one included. If
+    // bloom-player needs a newer browser than this, a WebView in between passes this check and
+    // then hangs on "Loading Bloom Player..." with no warning (BL-17113).
+    static final int MINIMUM_CHROME_VERSION = 54;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

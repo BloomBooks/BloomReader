@@ -1,6 +1,7 @@
 package org.sil.bloom.reader;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.Menu;
@@ -21,6 +22,14 @@ import androidx.appcompat.app.ActionBar;
 // bottom can show progress and results of downloads.
 public class BloomLibraryActivity extends BaseActivity implements MessageReceiver {
 
+    // The oldest WebView (Chrome) version that the app-hosted Bloom Library supports: the library's
+    // counterpart of ReaderActivity.MINIMUM_CHROME_VERSION, kept the same way but in step with the
+    // "browserslist" entry in BloomLibrary2's package.json and BloomLibrary2's AGENTS.md ("Browser
+    // support"). It is higher than the reader's because the library needs more of the browser
+    // (BL-17113). Below it the library page would hang on "Loading...", so onCreate shows the
+    // update-your-WebView message instead.
+    static final int MINIMUM_CHROME_VERSION = 64;
+
     WebView mBrowser;
     WebAppInterface mAppInterface;
     DownloadsView mDownloads;
@@ -28,6 +37,16 @@ public class BloomLibraryActivity extends BaseActivity implements MessageReceive
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Check before setContentView: inflating the layout creates a DownloadsView, which
+        // registers itself and a receiver that are only cleaned up once it is attached to a window.
+        if (!ReaderActivity.haveWebViewAtLeast(WebSettings.getDefaultUserAgent(this), MINIMUM_CHROME_VERSION)) {
+            // Unlike ReaderActivity, there is nothing useful this activity can show without a new
+            // enough WebView, so replace it with the warning; 'back' then returns to the book list.
+            startActivity(new Intent(this, NeedNewerWebViewActivity.class));
+            finish();
+            return;
+        }
 
         // Adds back and home buttons
         ActionBar actionBar = getSupportActionBar();

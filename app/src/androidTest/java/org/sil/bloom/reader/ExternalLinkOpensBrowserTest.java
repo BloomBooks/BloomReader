@@ -6,6 +6,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.AssetManager;
 import android.net.Uri;
+import android.os.ParcelFileDescriptor;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 
@@ -31,6 +32,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -68,16 +70,20 @@ public class ExternalLinkOpensBrowserTest {
     private static final String BOOK_ASSET_FOLDER = "externalLinkBook";
     private static final long WAIT_MS = 30000;
 
+    private static final String IMMERSIVE_NOTICE_SETTING = "immersive_mode_confirmations";
+
     private ActivityScenario<ReaderActivity> scenario;
+    // The device's own value of the setting, which tearDown puts back ("null" when unset).
+    private String originalImmersiveNoticeSetting;
 
     @Before
     public void setUp() throws IOException {
         // The reader hides the system bars, and the first time an app does that Android shows
         // its "Viewing full screen" notice, which takes window focus from the reader until
-        // someone taps "Got it". Mark the notice as already seen.
-        InstrumentationRegistry.getInstrumentation().getUiAutomation()
-                .executeShellCommand("settings put secure immersive_mode_confirmations confirmed")
-                .close();
+        // someone taps "Got it". Mark the notice as already seen while the test runs.
+        originalImmersiveNoticeSetting =
+                runShellCommand("settings get secure " + IMMERSIVE_NOTICE_SETTING);
+        runShellCommand("settings put secure " + IMMERSIVE_NOTICE_SETTING + " confirmed");
 
         Intents.init();
         // Answer the browser intent ourselves, so that no browser opens on the device.
@@ -86,10 +92,30 @@ public class ExternalLinkOpensBrowserTest {
     }
 
     @After
-    public void tearDown() {
+    public void tearDown() throws IOException {
         if (scenario != null)
             scenario.close();
         Intents.release();
+        if (originalImmersiveNoticeSetting == null || originalImmersiveNoticeSetting.isEmpty()
+                || originalImmersiveNoticeSetting.equals("null"))
+            runShellCommand("settings delete secure " + IMMERSIVE_NOTICE_SETTING);
+        else
+            runShellCommand("settings put secure " + IMMERSIVE_NOTICE_SETTING + " "
+                    + originalImmersiveNoticeSetting);
+    }
+
+    // Runs a shell command on the device and returns what it printed, trimmed.
+    private static String runShellCommand(String command) throws IOException {
+        ParcelFileDescriptor output = InstrumentationRegistry.getInstrumentation()
+                .getUiAutomation().executeShellCommand(command);
+        StringBuilder text = new StringBuilder();
+        try (InputStream in = new ParcelFileDescriptor.AutoCloseInputStream(output)) {
+            byte[] buffer = new byte[1024];
+            int count;
+            while ((count = in.read(buffer)) > 0)
+                text.append(new String(buffer, 0, count, StandardCharsets.UTF_8));
+        }
+        return text.toString().trim();
     }
 
     @Test

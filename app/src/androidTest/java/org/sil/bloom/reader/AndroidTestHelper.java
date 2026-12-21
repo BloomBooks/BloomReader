@@ -7,8 +7,11 @@ import android.util.Log;
 import android.view.InputDevice;
 import android.view.MotionEvent;
 
+import androidx.test.espresso.action.CoordinatesProvider;
 import androidx.test.espresso.action.GeneralClickAction;
+import androidx.test.espresso.action.GeneralSwipeAction;
 import androidx.test.espresso.action.Press;
+import androidx.test.espresso.action.Swipe;
 import androidx.test.espresso.action.Tap;
 import androidx.test.platform.app.InstrumentationRegistry;
 
@@ -128,16 +131,31 @@ public class AndroidTestHelper {
     // do (window.open, for one) happen only during a user gesture, which a click that a script
     // dispatches (Espresso-Web's webClick) is not.
     public static void tapAt(String cssPosition) {
+        onView(withId(R.id.bloom_player)).perform(new GeneralClickAction(Tap.SINGLE,
+                onScreen(cssPosition), Press.FINGER, InputDevice.SOURCE_TOUCHSCREEN,
+                MotionEvent.BUTTON_PRIMARY));
+    }
+
+    // Drags a finger across the reader's bloom-player WebView, with a real touch, from "x,y" to
+    // "x,y" in the page's CSS pixels: it presses at the first point, moves slowly to the second
+    // and lifts there.
+    public static void dragAlong(String cssFrom, String cssTo) {
+        onView(withId(R.id.bloom_player)).perform(new GeneralSwipeAction(Swipe.SLOW,
+                onScreen(cssFrom), onScreen(cssTo), Press.FINGER));
+    }
+
+    // The point on the screen of "x,y" in the CSS pixels of the reader's bloom-player WebView.
+    private static CoordinatesProvider onScreen(String cssPosition) {
         String[] parts = cssPosition.split(",");
         float ratio = Float.parseFloat(onWebView(withId(R.id.bloom_player))
                 .perform(script("return '' + window.devicePixelRatio;", castOrDie(String.class)))
                 .get());
         final float x = Float.parseFloat(parts[0]) * ratio;
         final float y = Float.parseFloat(parts[1]) * ratio;
-        onView(withId(R.id.bloom_player)).perform(new GeneralClickAction(Tap.SINGLE, view -> {
+        return view -> {
             int[] location = new int[2];
             view.getLocationOnScreen(location);
             return new float[] { location[0] + x, location[1] + y };
-        }, Press.FINGER, InputDevice.SOURCE_TOUCHSCREEN, MotionEvent.BUTTON_PRIMARY));
+        };
     }
 }

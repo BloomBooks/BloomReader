@@ -1,0 +1,1974 @@
+.bloom-editable .bloom-inlineImage {
+  box-sizing: border-box;
+  --inline-image-gap: 1em;
+}
+.bloom-editable .bloom-inlineImage img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--inline-image-aspect-ratio, auto);
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageLeft,
+.bloom-editable .bloom-inlineImage.bloom-inlineImageRight,
+.bloom-editable .bloom-inlineImage.bloom-inlineImageMiddle {
+  padding-top: var(--inline-image-offset, 0px);
+  shape-outside: inset(var(--inline-image-offset, 0px) 0 0 0);
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageLeft,
+.bloom-editable .bloom-inlineImage.bloom-inlineImageRight {
+  shape-outside: var(--inline-image-contour, inset(var(--inline-image-offset, 0px) 0 0 0));
+  shape-margin: var(--inline-image-contour-margin, 0px);
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageLeft {
+  float: left;
+  clear: left;
+  width: var(--inline-image-width, 40%);
+  margin: 0 min(var(--inline-image-gap), calc(100% - var(--inline-image-width, 40%))) 0 0;
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageRight {
+  float: right;
+  clear: right;
+  width: var(--inline-image-width, 40%);
+  margin: 0 0 0 min(var(--inline-image-gap), calc(100% - var(--inline-image-width, 40%)));
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageMiddle {
+  float: left;
+  clear: both;
+  width: 100%;
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageMiddle img {
+  width: var(--inline-image-width, 40%);
+  margin: 0 auto;
+}
+.bloom-editable .bloom-inlineImage.bloom-inlineImageBottom {
+  float: none;
+  clear: both;
+  width: var(--inline-image-width, 40%);
+  margin: 0.5em auto 0 auto;
+}
+.bloom-editable.bloom-editable.bloom-visibility-code-on:has(
+        > .bloom-inlineImage
+    ) {
+  display: flow-root;
+}
+.bloom-translationGroup:has(> .bloom-editable.bloom-visibility-code-on.bloom-contentFirst) > .bloom-editable.bloom-visibility-code-on:not(.bloom-contentFirst) > .bloom-inlineImage,
+.bloom-translationGroup:has(> .bloom-editable.bloom-visibility-code-on.bloom-content1) > .bloom-editable.bloom-visibility-code-on:not(.bloom-contentFirst):not(
+            .bloom-content1
+        ) > .bloom-inlineImage,
+.bloom-translationGroup:has(> .bloom-editable.bloom-visibility-code-on.bloom-content2) > .bloom-editable.bloom-visibility-code-on:not(.bloom-contentFirst):not(
+            .bloom-content1
+        ):not(.bloom-content2) > .bloom-inlineImage,
+.bloom-translationGroup:has(> .bloom-editable.bloom-visibility-code-on.bloom-content3) > .bloom-editable.bloom-visibility-code-on:not(.bloom-contentFirst):not(
+            .bloom-content1
+        ):not(.bloom-content2):not(.bloom-content3) > .bloom-inlineImage {
+  display: none;
+}
+.bloom-editable .bloom-inlineImage:is(
+        [style*="--inline-image-crop-top"],
+        [style*="--inline-image-crop-right"],
+        [style*="--inline-image-crop-bottom"],
+        [style*="--inline-image-crop-left"]
+    ) {
+  --inline-image-crop-kept-width: calc(100 - var(--inline-image-crop-left, 0) - var(--inline-image-crop-right, 0));
+  --inline-image-crop-kept-height: calc(100 - var(--inline-image-crop-top, 0) - var(--inline-image-crop-bottom, 0));
+  clip-path: inset(0);
+  overflow: clip;
+}
+.bloom-editable .bloom-inlineImage:is(
+        [style*="--inline-image-crop-top"],
+        [style*="--inline-image-crop-right"],
+        [style*="--inline-image-crop-bottom"],
+        [style*="--inline-image-crop-left"]
+    ) img {
+  scale: calc(100 / var(--inline-image-crop-kept-width)) calc(100 / var(--inline-image-crop-kept-height));
+  translate: calc((var(--inline-image-crop-right, 0) - var(--inline-image-crop-left, 0)) / (2 * var(--inline-image-crop-kept-width)) * 100%) calc((var(--inline-image-crop-bottom, 0) - var(--inline-image-crop-top, 0)) / (2 * var(--inline-image-crop-kept-height)) * 100%);
+}
+.bloom-editable .bloom-inlineImage:is(
+        [style*="--inline-image-crop-top"],
+        [style*="--inline-image-crop-right"],
+        [style*="--inline-image-crop-bottom"],
+        [style*="--inline-image-crop-left"]
+    ).bloom-inlineImageLeft,
+.bloom-editable .bloom-inlineImage:is(
+        [style*="--inline-image-crop-top"],
+        [style*="--inline-image-crop-right"],
+        [style*="--inline-image-crop-bottom"],
+        [style*="--inline-image-crop-left"]
+    ).bloom-inlineImageRight {
+  clip-path: inset(var(--inline-image-offset, 0px) 0 0 0);
+}
+.bloom-editable .bloom-inlineImage:is(
+        [style*="--inline-image-crop-top"],
+        [style*="--inline-image-crop-right"],
+        [style*="--inline-image-crop-bottom"],
+        [style*="--inline-image-crop-left"]
+    ).bloom-inlineImageMiddle {
+  clip-path: inset(var(--inline-image-offset, 0px) calc((100% - var(--inline-image-width, 40%)) / 2) 0);
+}
+body {
+  line-height: 1.5;
+  font-family: Andika, "Andika New Basic", "Andika Basic", "Gentium Basic", "Gentium Book Basic", "Doulos SIL", Sans-Serif;
+}
+span.ui-audioCurrent,
+div.ui-audioCurrent p,
+.ui-audioCurrent .ui-enableHighlight {
+  background-color: #febf00;
+  color: black;
+}
+textarea,
+.bloom-editable {
+  flex-direction: column;
+}
+.bloom-background-image-in-style-attr {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.bloom-imageContainer > img,
+.bloom-canvas > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.bloom-canvas.bloom-imageObjectFit-cover {
+  background-size: cover;
+}
+.bloom-canvas-element .bloom-imageContainer img[style*="width"] {
+  object-fit: unset;
+  height: unset;
+}
+.bloom-rectangle {
+  border: 5px solid var(--game-draggable-bg-color, #1d94a4);
+  border-radius: 9px;
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+}
+.bloom-rectangle.bloom-theme-background {
+  background-color: var(--game-draggable-bg-color, #1d94a4);
+}
+.bloom-canvas.bloom-has-canvas-element > img[src="placeHolder.png"] {
+  display: none;
+}
+.bloom-canvas .bloom-imageDescription {
+  display: none;
+}
+.bloom-alignImageTopLeft img {
+  object-position: 0 0;
+}
+.bloom-borderstyle-black,
+.bloom-borderstyle-black-round,
+.bloom-borderstyle-gray,
+.bloom-borderstyle-gray-round {
+  padding: 7px;
+}
+.bloom-borderstyle-black .bloom-editable,
+.bloom-borderstyle-black-round .bloom-editable,
+.bloom-borderstyle-gray .bloom-editable,
+.bloom-borderstyle-gray-round .bloom-editable {
+  border: none;
+}
+.bloom-borderstyle-black {
+  border: 1px solid black;
+  border-radius: 0px;
+  box-sizing: border-box;
+}
+.bloom-borderstyle-black-round {
+  border: 1px solid black;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+.bloom-borderstyle-gray {
+  border: 1px solid gray;
+  border-radius: 0px;
+  box-sizing: border-box;
+}
+.bloom-borderstyle-gray-round {
+  border: 1px solid gray;
+  border-radius: 10px;
+  box-sizing: border-box;
+}
+.bloom-top-border-off {
+  border-top: none;
+}
+.bloom-right-border-off {
+  border-right: none;
+}
+.bloom-bottom-border-off {
+  border-bottom: none;
+}
+.bloom-left-border-off {
+  border-left: none;
+}
+.bloom-background-none {
+  background-color: transparent;
+}
+.bloom-translationGroup.bloom-background-gray.bloom-background-gray.bloom-background-gray {
+  background-color: hsl(0, 0%, 86%) !important;
+}
+span.bloom-linebreak {
+  display: block;
+  text-indent: 0;
+}
+.bloom-page .bloom-editable p.bloom-noIndent {
+  text-indent: 0 !important;
+}
+.bloom-page .bloom-editable.bloom-visibility-code-on {
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.bloom-page .bloom-editable.bloom-visibility-code-on.Title-On-Cover-style,
+.bloom-page .bloom-editable.bloom-visibility-code-on.Cover-Default-style,
+.bloom-page .bloom-editable.bloom-visibility-code-on.Title-On-Title-Page-style {
+  text-wrap: balance;
+}
+.bloom-page .bloom-editable.bloom-visibility-code-on.Bubble-style {
+  text-wrap: wrap;
+}
+.bloom-page .bloom-editable.bloom-visibility-code-on p {
+  min-width: 0;
+}
+.frontCover .bloom-translationGroup.bookTitle .bloom-editable {
+  font-weight: bold;
+  line-height: 1.1;
+  min-height: auto;
+}
+.frontCover .bloom-translationGroup.bookTitle .bloom-editable.bloom-contentFirst {
+  font-size: var(--DefaultCoverTitle1FontSize, 25pt);
+  margin-bottom: var(--MarginBetweenXMatterMinorItems, 5px);
+}
+.frontCover .bloom-translationGroup.bookTitle .bloom-editable.bloom-contentSecond {
+  font-size: var(--DefaultCoverTitle2FontSize, 12pt);
+  margin-bottom: var(--MarginBetweenXMatterMinorItems, 5px);
+}
+.frontCover .bloom-translationGroup.bookTitle .bloom-editable.bloom-contentThird {
+  font-size: var(--DefaultCoverTitle3FontSize, 10pt);
+}
+.frontCover .bloom-canvas-element .bloom-translationGroup.bookTitle .bloom-editable {
+  margin-bottom: 0;
+}
+.Title-On-Cover-style {
+  text-align: center;
+}
+.credits .licenseAndCopyrightBlock .copyright {
+  margin-bottom: var(--MarginBetweenXMatterBlocks, 2em);
+}
+.credits .licenseAndCopyrightBlock .licenseBlock {
+  margin-bottom: var(--MarginBetweenXMatterBlocks, 2em);
+}
+.credits .licenseAndCopyrightBlock img {
+  width: 94px;
+}
+.bloom-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 90px);
+  grid-auto-rows: calc(85px + (5px * 2));
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 15px;
+  align-content: start;
+  align-items: start;
+  border: solid 1px #c8c8c8;
+  border-radius: 3px;
+  box-sizing: border-box;
+  /* Include padding and border in dimensions */
+}
+.bloom-bookButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  color: black;
+  background-color: white;
+  border: solid 1px #c8c8c8;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  width: 90px;
+  height: 85px;
+  border-radius: 5px;
+  padding: 5px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+  /* Smooth transition */
+}
+.bloom-bookButton img {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  display: block;
+}
+.bloom-bookButton p {
+  margin: 5px 0 0 0;
+  font-size: 13px;
+  line-height: 1.2;
+  line-clamp: 2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-height: 31.2px;
+}
+.bloom-bookButton:active {
+  /* move down and to the right */
+  transform: translate(1px, 2px);
+}
+.bloom-bookButton-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 5px;
+  padding: 5px;
+  width: 90px;
+  height: 85px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.4;
+}
+.bloom-bookButton-skeleton .skeleton-thumbnail {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  background-color: #d0d0d0;
+}
+.bloom-bookButton-skeleton .skeleton-label {
+  margin: 5px 0 0 0;
+  height: 13px;
+  width: 80%;
+  background-color: #d0d0d0;
+  border-radius: 2px;
+}
+.bloom-canvas.ui-ctrlDown .bloom-canvas-element .ui-resizable-handle {
+  display: none !important;
+}
+.bloom-canvas .bloom-imageContainer {
+  z-index: auto !important;
+}
+.bloom-canvas.grabbable:not(.ui-jquery-resizing-in-progress),
+.bloom-canvas.grabbable:not(.ui-jquery-resizing-in-progress) .bloom-canvas-element .bloom-translationGroup .bloom-editable.cke_editable {
+  cursor: grab;
+}
+.bloom-canvas.grabbing:not(.ui-jquery-resizing-in-progress),
+.bloom-canvas.grabbing:not(.ui-jquery-resizing-in-progress) .bloom-canvas-element .bloom-translationGroup .bloom-editable.cke_editable {
+  cursor: grabbing;
+}
+.bloom-canvas .bloom-canvas-element:not(.ui-resizable-resizing) .bloom-dragHandle {
+  cursor: grab;
+}
+.bloom-canvas .bloom-canvas-element:not(.ui-resizable-resizing) .bloom-dragHandle.grabbing {
+  cursor: grabbing;
+}
+.bloom-canvas.ne-resizable,
+.bloom-canvas.ne-resizable .bloom-canvas-element .bloom-translationGroup .bloom-editable.cke_editable {
+  cursor: ne-resize;
+}
+.bloom-canvas.nw-resizable,
+.bloom-canvas.nw-resizable .bloom-canvas-element .bloom-translationGroup .bloom-editable.cke_editable {
+  cursor: nw-resize;
+}
+.bloom-canvas.sw-resizable,
+.bloom-canvas.sw-resizable .bloom-canvas-element .bloom-translationGroup .bloom-editable.cke_editable {
+  cursor: sw-resize;
+}
+.bloom-canvas.se-resizable,
+.bloom-canvas.se-resizable .bloom-canvas-element .bloom-translationGroup .bloom-editable.cke_editable {
+  cursor: se-resize;
+}
+.bloom-canvas .bloom-canvas-element {
+  position: absolute;
+  width: 140px;
+  min-width: 30px;
+  min-height: 30px;
+  border-radius: 3px;
+  border: none !important;
+}
+.bloom-canvas .bloom-canvas-element div[data-derived] {
+  z-index: 1002;
+}
+.bloom-canvas .bloom-canvas-element .bloom-translationGroup {
+  background: transparent;
+  border: none;
+  z-index: 1002;
+}
+.bloom-canvas .bloom-canvas-element .bloom-translationGroup .bloom-editable {
+  min-width: 27px;
+  min-height: 27px !important;
+  text-align: center;
+}
+.bloom-canvas .bloom-canvas-element .bloom-translationGroup .bloom-editable[contentEditable="true"][data-languageTipContent]:not(
+                    [data-languageTipContent=""]
+                ):after {
+  display: none;
+}
+.bloom-canvas .bloom-canvas-element .bloom-translationGroup .bloom-editable[contentEditable="true"][data-languageTipContent]:not(
+                    [data-languageTipContent=""]
+                ):focus:after {
+  display: block;
+  left: unset;
+  text-align: right;
+  bottom: 3px;
+  color: #96668f;
+  background-color: white;
+  font-size: small;
+  cursor: auto;
+}
+.bloom-canvas .bloom-canvas-element .bloom-translationGroup .bloom-editable[contentEditable="true"][data-languageTipContent]:not(
+                    [data-languageTipContent=""]
+                ):focus:after:hover {
+  background-color: white;
+}
+.bloom-canvas .bloom-canvas-element:not(.bloom-canvas-button) .bloom-translationGroup .bloom-editable {
+  overflow: visible;
+}
+.bloom-canvas [data-target-of] .bloom-translationGroup .bloom-editable {
+  text-align: center;
+  overflow: visible;
+}
+@supports not (
+    (-webkit-text-stroke-width: 1px) and (-webkit-text-stroke-color: black) and
+        (paint-order: stroke)
+) {
+  .bloom-canvas .bloom-canvas-element,
+  .bloom-canvas .bloom-canvas-element .bloom-editable,
+  .bloom-canvas .bloom-canvas-element [data-derived] {
+    -webkit-text-stroke-width: initial !important;
+    -webkit-text-stroke-color: initial !important;
+    paint-order: initial !important;
+  }
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]) .bloom-translationGroup .bloom-editable {
+  outline: none;
+  border: none;
+  box-shadow: none;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]) .bloom-translationGroup .bloom-editable:before {
+  content: none !important;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]):not( :has(.overflow)),
+.bloom-canvas .bloom-canvas-element[data-bubble*="backgroundColors"]:not(
+            [data-bubble*="`backgroundColors`:[`transparent`]"]
+        ):not(:has(.overflow)) {
+  display: flex;
+  align-items: center;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]):not( :has(.overflow)) .bloom-editable.bloom-visibility-code-on,
+.bloom-canvas .bloom-canvas-element[data-bubble*="backgroundColors"]:not(
+            [data-bubble*="`backgroundColors`:[`transparent`]"]
+        ):not(:has(.overflow)) .bloom-editable.bloom-visibility-code-on {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  width: auto;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]):not( :has(.overflow)) .bloom-editable.bloom-visibility-code-on p,
+.bloom-canvas .bloom-canvas-element[data-bubble*="backgroundColors"]:not(
+            [data-bubble*="`backgroundColors`:[`transparent`]"]
+        ):not(:has(.overflow)) .bloom-editable.bloom-visibility-code-on p {
+  flex-basis: 100%;
+  flex-grow: 0;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]):not( :has(.overflow)) .bloom-vertical-align-top .bloom-editable,
+.bloom-canvas .bloom-canvas-element[data-bubble*="backgroundColors"]:not(
+            [data-bubble*="`backgroundColors`:[`transparent`]"]
+        ):not(:has(.overflow)) .bloom-vertical-align-top .bloom-editable {
+  align-items: flex-start;
+  align-content: flex-start;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]):not( :has(.overflow)) .bloom-vertical-align-center .bloom-editable,
+.bloom-canvas .bloom-canvas-element[data-bubble*="backgroundColors"]:not(
+            [data-bubble*="`backgroundColors`:[`transparent`]"]
+        ):not(:has(.overflow)) .bloom-vertical-align-center .bloom-editable {
+  align-items: center;
+  align-content: center;
+}
+.bloom-canvas .bloom-canvas-element[data-bubble]:not([data-bubble*="`style`:`none`"]):not( :has(.overflow)) .bloom-vertical-align-bottom .bloom-editable,
+.bloom-canvas .bloom-canvas-element[data-bubble*="backgroundColors"]:not(
+            [data-bubble*="`backgroundColors`:[`transparent`]"]
+        ):not(:has(.overflow)) .bloom-vertical-align-bottom .bloom-editable {
+  align-items: flex-end;
+  align-content: flex-end;
+}
+.bloom-page.bloom-customLayout {
+  --cover-margin-top: 0px;
+  --cover-margin-bottom: 0px;
+  --cover-margin-left: 0px;
+  --cover-margin-right: 0px;
+  --cover-margin-side: 0px;
+  --page-margin-top: 0px;
+  --page-margin-bottom: 0px;
+  --page-margin-left: 0px;
+  --page-margin-right: 0px;
+  --page-gutter: 0px;
+}
+.bloom-page.bloom-customLayout .bloom-canvas {
+  margin: 0;
+}
+.bloom-canvas .bloom-canvas-element .bloom-imageContainer {
+  margin: 0;
+}
+.bloom-canvas-element .bloom-imageContainer {
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+}
+.bloom-canvas-element.bloom-canvas-button .bloom-imageContainer {
+  flex-grow: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bloom-canvas-element.bloom-canvas-button .bloom-imageContainer:has(+ .bloom-translationGroup) img {
+  align-self: flex-start;
+}
+.bloom-canvas-element.bloom-canvas-button .bloom-imageContainer img,
+.bloom-canvas-element.bloom-canvas-button .bloom-imageContainer video {
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  width: auto;
+}
+.bloom-canvas-element.bloom-canvas-button .bloom-translationGroup {
+  max-height: 100%;
+}
+.bloom-canvas-element.bloom-canvas-button:has(.bloom-imageContainer) .bloom-translationGroup {
+  max-height: 80%;
+}
+.bloom-page .bloom-canvas-button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6em;
+  border-radius: 8px;
+  border: solid 2px #ffffff;
+  background: transparent;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14), 0 4px 8px rgba(0, 0, 0, 0.08);
+  font-family: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  background-color: white;
+}
+.bloom-page .bloom-canvas-button:has(> :only-child) {
+  justify-content: center;
+}
+.bloom-page .bloom-canvas-button[data-image-fit="contain"],
+.bloom-page .bloom-canvas-button[data-image-fit="cover"] {
+  padding: 0;
+  overflow: hidden;
+}
+.bloom-page .bloom-canvas-button[data-image-fit="contain"] .bloom-imageContainer img,
+.bloom-page .bloom-canvas-button[data-image-fit="cover"] .bloom-imageContainer img,
+.bloom-page .bloom-canvas-button[data-image-fit="contain"] .bloom-imageContainer video,
+.bloom-page .bloom-canvas-button[data-image-fit="cover"] .bloom-imageContainer video {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+}
+.bloom-page .bloom-canvas-button[data-image-fit="contain"]:has(> .bloom-translationGroup) .bloom-translationGroup,
+.bloom-page .bloom-canvas-button[data-image-fit="cover"]:has(> .bloom-translationGroup) .bloom-translationGroup {
+  padding: 0.6em;
+  width: 100%;
+  box-sizing: border-box;
+}
+.bloom-page .bloom-canvas-button[data-image-fit="contain"] .bloom-imageContainer img,
+.bloom-page .bloom-canvas-button[data-image-fit="contain"] .bloom-imageContainer video {
+  object-fit: contain;
+}
+.bloom-page .bloom-canvas-button[data-image-fit="cover"] .bloom-imageContainer img,
+.bloom-page .bloom-canvas-button[data-image-fit="cover"] .bloom-imageContainer video {
+  object-fit: cover;
+}
+.bloom-page .bloom-canvas-button:hover {
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.14), 0 4px 6px rgba(0, 0, 0, 0.16), 0 8px 12px rgba(0, 0, 0, 0.1);
+}
+.bloom-page .bloom-canvas-button:active {
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18), 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+/* Sizing rules that apply to the bloom-page div, media box, etc.  */
+.bloom-fullBleed .bloom-page {
+  transform-origin: top left;
+  --hide-bleed-adjustment: 0px;
+  transform: translate(calc(-1 * var(--full-bleed-excess-width) / 2 - var(--hide-bleed-adjustment)), calc(-1 * var(--full-bleed-excess-height) / 2 - var(--hide-bleed-adjustment))) scale(var(--full-bleed-scale));
+  --fullBleed-margin-add-x: calc(3mm + var(--full-bleed-excess-width) / 2);
+  --fullBleed-margin-add-y: calc(3mm + var(--full-bleed-excess-height) / 2);
+  --fullBleed-margin-scale: var(--full-bleed-scale);
+}
+.bloom-mediaBox {
+  page-break-after: always;
+  overflow: hidden;
+  width: calc(var(--page-width) + 2 * 3mm);
+  height: calc(var(--page-height) + 2 * 3mm);
+}
+body.publishingWithoutFullBleed .bloom-mediaBox {
+  overflow: hidden;
+  width: var(--page-width);
+  height: var(--page-height);
+}
+body.publishingWithoutFullBleed.bloom-fullBleed .bloom-page {
+  --hide-bleed-adjustment: 3mm;
+}
+.pdfPublishMode .bloom-page.A3Portrait {
+  min-width: 296.8625mm;
+  max-width: 296.8625mm;
+  min-height: 419.89375mm;
+  max-height: 419.89375mm;
+}
+.pdfPublishMode .bloom-page.A3Landscape {
+  min-width: 419.89375mm;
+  max-width: 419.89375mm;
+  min-height: 296.8625mm;
+  max-height: 296.8625mm;
+}
+.pdfPublishMode .bloom-page.A4Portrait {
+  min-width: 209.81458333mm;
+  max-width: 209.81458333mm;
+  min-height: 296.8625mm;
+  max-height: 296.8625mm;
+}
+.pdfPublishMode .bloom-page.A4Landscape {
+  min-width: 297.12708333mm;
+  max-width: 297.12708333mm;
+  min-height: 209.81458333mm;
+  max-height: 209.81458333mm;
+}
+.pdfPublishMode .bloom-page.A5Portrait {
+  min-width: 147.90208333mm;
+  max-width: 147.90208333mm;
+  min-height: 209.81458333mm;
+  max-height: 209.81458333mm;
+}
+.pdfPublishMode .bloom-page.A5Landscape {
+  min-width: 209.81458333mm;
+  max-width: 209.81458333mm;
+  min-height: 147.90208333mm;
+  max-height: 147.90208333mm;
+}
+.pdfPublishMode .bloom-page.A6Portrait {
+  min-width: 105.03958333mm;
+  max-width: 105.03958333mm;
+  min-height: 147.90208333mm;
+  max-height: 147.90208333mm;
+}
+.pdfPublishMode .bloom-page.A6Landscape {
+  min-width: 147.90208333mm;
+  max-width: 147.90208333mm;
+  min-height: 105.03958333mm;
+  max-height: 105.03958333mm;
+}
+.pdfPublishMode .bloom-page.B5Portrait {
+  min-width: 175.94791667mm;
+  max-width: 175.94791667mm;
+  min-height: 249.76666667mm;
+  max-height: 249.76666667mm;
+}
+.pdfPublishMode .bloom-page.Cm13Landscape {
+  min-width: 129.91041667mm;
+  max-width: 129.91041667mm;
+  min-height: 130.175mm;
+  max-height: 130.175mm;
+}
+.pdfPublishMode .bloom-page.Device16x9Portrait {
+  min-width: 99.74791667mm;
+  max-width: 99.74791667mm;
+  min-height: 177.53541667mm;
+  max-height: 177.53541667mm;
+}
+.pdfPublishMode .bloom-page.Device16x9Landscape {
+  min-width: 177.53541667mm;
+  max-width: 177.53541667mm;
+  min-height: 99.74791667mm;
+  max-height: 99.74791667mm;
+}
+.pdfPublishMode .bloom-page.Ebook2x3Portrait {
+  min-width: 475px;
+  max-width: 475px;
+  min-height: 700px;
+  max-height: 700px;
+}
+.pdfPublishMode .bloom-page.Ebook7x5Landscape {
+  min-width: 959px;
+  max-width: 959px;
+  min-height: 690px;
+  max-height: 690px;
+}
+.bloom-page {
+  min-width: var(--page-width);
+  max-width: var(--page-width);
+  min-height: var(--page-height);
+  max-height: var(--page-height);
+  height: var(--page-height);
+}
+.A5Portrait {
+  --page-width: 148mm;
+  --page-height: 210mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.04054054;
+  --full-bleed-excess-height: calc(210mm * var(--full-bleed-scale) - 210mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(148mm * var(--full-bleed-scale) - 148mm - 2 * 3mm);
+}
+.A5Landscape {
+  --page-width: 210mm;
+  --page-height: 148mm;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.04054054;
+  --full-bleed-excess-height: calc(148mm * var(--full-bleed-scale) - 148mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(210mm * var(--full-bleed-scale) - 210mm - 2 * 3mm);
+}
+.B5Portrait {
+  --page-width: 176mm;
+  --page-height: 250mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.03409091;
+  --full-bleed-excess-height: calc(250mm * var(--full-bleed-scale) - 250mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(176mm * var(--full-bleed-scale) - 176mm - 2 * 3mm);
+}
+.A4Landscape {
+  --page-width: 297mm;
+  --page-height: 210mm;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.02857143;
+  --full-bleed-excess-height: calc(210mm * var(--full-bleed-scale) - 210mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(297mm * var(--full-bleed-scale) - 297mm - 2 * 3mm);
+}
+.A4Portrait {
+  --page-width: 210mm;
+  --page-height: 297mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.02857143;
+  --full-bleed-excess-height: calc(297mm * var(--full-bleed-scale) - 297mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(210mm * var(--full-bleed-scale) - 210mm - 2 * 3mm);
+}
+.A3Landscape {
+  --page-width: 420mm;
+  --page-height: 297mm;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.02020202;
+  --full-bleed-excess-height: calc(297mm * var(--full-bleed-scale) - 297mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(420mm * var(--full-bleed-scale) - 420mm - 2 * 3mm);
+}
+.A3Portrait {
+  --page-width: 297mm;
+  --page-height: 420mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.02020202;
+  --full-bleed-excess-height: calc(420mm * var(--full-bleed-scale) - 420mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(297mm * var(--full-bleed-scale) - 297mm - 2 * 3mm);
+}
+.A6Portrait {
+  --page-width: 105mm;
+  --page-height: 148mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.05714286;
+  --full-bleed-excess-height: calc(148mm * var(--full-bleed-scale) - 148mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(105mm * var(--full-bleed-scale) - 105mm - 2 * 3mm);
+}
+.A6Landscape {
+  --page-width: 148mm;
+  --page-height: 105mm;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.05714286;
+  --full-bleed-excess-height: calc(105mm * var(--full-bleed-scale) - 105mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(148mm * var(--full-bleed-scale) - 148mm - 2 * 3mm);
+}
+.QuarterLetterPortrait {
+  --page-width: 4.25in;
+  --page-height: 5.5in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.05558129;
+  --full-bleed-excess-height: calc(5.5in * var(--full-bleed-scale) - 5.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(4.25in * var(--full-bleed-scale) - 4.25in - 2 * 3mm);
+}
+.QuarterLetterLandscape {
+  --page-width: 5.5in;
+  --page-height: 4.25in;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.05558129;
+  --full-bleed-excess-height: calc(4.25in * var(--full-bleed-scale) - 4.25in - 2 * 3mm);
+  --full-bleed-excess-width: calc(5.5in * var(--full-bleed-scale) - 5.5in - 2 * 3mm);
+}
+.HalfLetterPortrait {
+  --page-width: 5.5in;
+  --page-height: 8.5in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.04294918;
+  --full-bleed-excess-height: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(5.5in * var(--full-bleed-scale) - 5.5in - 2 * 3mm);
+}
+.HalfLetterLandscape {
+  --page-width: 8.5in;
+  --page-height: 5.5in;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.04294918;
+  --full-bleed-excess-height: calc(5.5in * var(--full-bleed-scale) - 5.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+}
+.LetterPortrait {
+  --page-width: 8.5in;
+  --page-height: 11in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.02779064;
+  --full-bleed-excess-height: calc(11in * var(--full-bleed-scale) - 11in - 2 * 3mm);
+  --full-bleed-excess-width: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+}
+.LetterLandscape {
+  --page-width: 11in;
+  --page-height: 8.5in;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.02779064;
+  --full-bleed-excess-height: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(11in * var(--full-bleed-scale) - 11in - 2 * 3mm);
+}
+.HalfLegalPortrait {
+  --page-width: 7in;
+  --page-height: 8.5in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.03374578;
+  --full-bleed-excess-height: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(7in * var(--full-bleed-scale) - 7in - 2 * 3mm);
+}
+.HalfFolioPortrait {
+  --page-width: 6.5in;
+  --page-height: 8.5in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.03634161;
+  --full-bleed-excess-height: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(6.5in * var(--full-bleed-scale) - 6.5in - 2 * 3mm);
+}
+.HalfLegalLandscape {
+  --page-width: 8.5in;
+  --page-height: 7in;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.03374578;
+  --full-bleed-excess-height: calc(7in * var(--full-bleed-scale) - 7in - 2 * 3mm);
+  --full-bleed-excess-width: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+}
+.LegalPortrait {
+  --page-width: 8.5in;
+  --page-height: 14in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.02779064;
+  --full-bleed-excess-height: calc(14in * var(--full-bleed-scale) - 14in - 2 * 3mm);
+  --full-bleed-excess-width: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+}
+.LegalLandscape {
+  --page-width: 14in;
+  --page-height: 8.5in;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.02779064;
+  --full-bleed-excess-height: calc(8.5in * var(--full-bleed-scale) - 8.5in - 2 * 3mm);
+  --full-bleed-excess-width: calc(14in * var(--full-bleed-scale) - 14in - 2 * 3mm);
+}
+.Cm13Landscape {
+  --page-width: 130mm;
+  --page-height: 130mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.04615385;
+  --full-bleed-excess-height: calc(130mm * var(--full-bleed-scale) - 130mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(130mm * var(--full-bleed-scale) - 130mm - 2 * 3mm);
+}
+.USComicPortrait {
+  --page-width: 6.625in;
+  --page-height: 10.25in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.03565592;
+  --full-bleed-excess-height: calc(10.25in * var(--full-bleed-scale) - 10.25in - 2 * 3mm);
+  --full-bleed-excess-width: calc(6.625in * var(--full-bleed-scale) - 6.625in - 2 * 3mm);
+}
+.Size6x9Portrait {
+  --page-width: 6in;
+  --page-height: 9in;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.03937008;
+  --full-bleed-excess-height: calc(9in * var(--full-bleed-scale) - 9in - 2 * 3mm);
+  --full-bleed-excess-width: calc(6in * var(--full-bleed-scale) - 6in - 2 * 3mm);
+}
+.Size6x9Landscape {
+  --page-width: 9in;
+  --page-height: 6in;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.03937008;
+  --full-bleed-excess-height: calc(6in * var(--full-bleed-scale) - 6in - 2 * 3mm);
+  --full-bleed-excess-width: calc(9in * var(--full-bleed-scale) - 9in - 2 * 3mm);
+}
+.Device16x9Portrait {
+  --page-width: 100mm;
+  --page-height: 177.77777778mm;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.06;
+  --full-bleed-excess-height: calc(177.77777778mm * var(--full-bleed-scale) - 177.77777778mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(100mm * var(--full-bleed-scale) - 100mm - 2 * 3mm);
+}
+.Device16x9Landscape {
+  --page-width: 177.77777778mm;
+  --page-height: 100mm;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.06;
+  --full-bleed-excess-height: calc(100mm * var(--full-bleed-scale) - 100mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(177.77777778mm * var(--full-bleed-scale) - 177.77777778mm - 2 * 3mm);
+}
+.PictureStoryLandscape {
+  --page-width: 177.77777778mm;
+  --page-height: 100mm;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.06;
+  --full-bleed-excess-height: calc(100mm * var(--full-bleed-scale) - 100mm - 2 * 3mm);
+  --full-bleed-excess-width: calc(177.77777778mm * var(--full-bleed-scale) - 177.77777778mm - 2 * 3mm);
+}
+.Ebook2x3Portrait {
+  --page-width: 475px;
+  --page-height: 700px;
+  --portrait-multiplier: 1;
+  --landscape-multiplier: 0;
+  --full-bleed-scale: 1.0477414;
+  --full-bleed-excess-height: calc(700px * var(--full-bleed-scale) - 700px - 2 * 3mm);
+  --full-bleed-excess-width: calc(475px * var(--full-bleed-scale) - 475px - 2 * 3mm);
+}
+.Ebook7x5Landscape {
+  --page-width: 959px;
+  --page-height: 690px;
+  --portrait-multiplier: 0;
+  --landscape-multiplier: 1;
+  --full-bleed-scale: 1.03286546;
+  --full-bleed-excess-height: calc(690px * var(--full-bleed-scale) - 690px - 2 * 3mm);
+  --full-bleed-excess-width: calc(959px * var(--full-bleed-scale) - 959px - 2 * 3mm);
+}
+/* Rules that apply DIRECTLY to the marginBox */
+.marginBox {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+}
+/* Rules that come from appearance and effect only the content pages, not the xmatter */
+.numberedPage .marginBox {
+  border-radius: var(--marginBox-border-radius);
+  border-color: var(--marginBox-border-color);
+  border-style: var(--marginBox-border-style);
+  border-width: var(--marginBox-border-width);
+  background-color: var(--marginBox-background-color);
+  padding: var(--marginBox-padding);
+}
+/* REVIEW: why does this need anything special?
+// Needed for Translation Instruction pages
+.screen-only {
+    .marginBox {
+        left: 20px;
+        width: ~"calc(100% - 40px)";
+    }
+}
+*/
+.bloom-page {
+  --pageNumber-extra-height: 0mm;
+}
+.numberedPage:after {
+  content: attr(data-page-number);
+  display: var(--pageNumber-show);
+  font-size: var(--pageNumber-font-size);
+  position: absolute;
+  width: var(--pageNumber-background-width, fit-content);
+  height: var(--pageNumber-background-width);
+  bottom: calc((var(--pageNumber-bottom) + var(--fullBleed-margin-add-y)) / var(--fullBleed-margin-scale));
+  top: calc((var(--pageNumber-top) + var(--fullBleed-margin-add-y)) / var(--fullBleed-margin-scale));
+  background-color: var(--pageNumber-background-color);
+  color: var(--pageNumber-color);
+  -webkit-text-stroke: 1px var(--pageNumber-outline-color);
+  paint-order: stroke fill;
+  border-radius: var(--pageNumber-border-radius);
+  z-index: 1000;
+  line-height: var(--pageNumber-background-width);
+  text-align: center;
+  left: var(--pageNumber-left-margin-override);
+  right: var(--pageNumber-right-margin-override);
+  margin: 0 auto;
+}
+.numberedPage[class*="Ebook"]:after,
+.numberedPage[class*="Device"]:after,
+.bloomPlayer-page .numberedPage:after,
+.numberedPage.side-left:after {
+  left: var(--pageNumber-left-margin-override, var(--pageNumber-left-margin));
+}
+.numberedPage.side-right:after {
+  right: var(--pageNumber-right-margin-override, var(--pageNumber-right-margin));
+}
+.numberedPage[class*="Ebook"]:after,
+.numberedPage[class*="Device"]:after,
+.bloomPlayer-page .numberedPage:after {
+  left: var(--pageNumber-left-margin-override, calc(var(--pageNumber-full-bleed-extra-margin, 0mm) + var(--pageNumber-always-left-margin)));
+  right: var(--pageNumber-right-margin-override, var(--pageNumber-right-margin));
+}
+/*+init {*/
+* {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  font-size: 1em;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+th {
+  font-weight: inherit;
+}
+address,
+dfn,
+var {
+  font-style: inherit;
+}
+caption,
+code,
+kbd,
+pre,
+samp,
+tt,
+input,
+textarea,
+select,
+button {
+  font-family: inherit;
+}
+table {
+  border-spacing: 0;
+}
+th {
+  text-align: left;
+}
+html,
+body,
+thead,
+tbody,
+tfoot,
+tr,
+th,
+td,
+br {
+  position: static;
+}
+input[type="hidden"] {
+  display: none !important;
+}
+fieldset,
+a img {
+  border: 0;
+}
+body,
+div.bloomPlayer-page {
+  /*
+    We used to set font-size slightly larger in editPaneGlobal.less, to handle a mismatch between webkit
+    pdf generation and geckofx edit mode. That no longer seems to be necessary and the Browser-Reset() above
+    sets a base font-size of 1em, which seems to be used everywhere. Inexplicably, if we remove this rule
+    font-sizes everywhere jump up about 3px in size, so we'll leave this one here.
+    */
+  font-size: 10pt;
+}
+.bloom-templateThumbnail {
+  overflow: clip;
+}
+.bloom-templateThumbnail .numberedPage:after {
+  display: none;
+}
+.bloom-templateThumbnail .pageLabel {
+  display: none;
+}
+.bloom-templateThumbnail .bloom-imageContainer:has(img[src*="video-placeholder.svg"]),
+.bloom-templateThumbnail .bloom-canvas-element.bloom-backgroundImage:has(
+            img[src*="placeHolder.png"]
+        ) {
+  height: 100% !important;
+  width: 100% !important;
+}
+.bloom-templateThumbnail .bloom-translationGroup {
+  background: repeating-linear-gradient(to bottom, transparent, transparent 1em, grey 1em, grey 4em);
+  padding: 1em 0em;
+  box-sizing: border-box;
+  background-clip: content-box;
+  color: transparent;
+  display: flex;
+  gap: var(--multilingual-editable-vertical-gap);
+}
+div.ui-tooltip-content {
+  overflow: visible !important;
+  font-size: 10pt;
+  padding: 0px 9px;
+}
+.uibloomSourceTextsBubble .ui-tooltip-content {
+  /*This minimum height is for picture dictionary where the height of the target box is just one line high, not enough to show the language tabs at the top and then the content below*/
+  min-height: 60px !important;
+}
+.bloom-imageContainer,
+.bloom-canvas {
+  min-height: 0;
+  border-radius: var(--image-border-radius);
+}
+p {
+  min-height: 1em;
+}
+textarea,
+.bloom-editable {
+  resize: none;
+  /*don't show those cute little resize controls in Firefox 4 and greater*/
+  overflow: visible;
+  line-height: 1.5;
+  min-height: 1.8em;
+  width: 100%;
+  height: auto;
+  flex-grow: 1;
+  box-sizing: border-box;
+}
+/* The following has been split out from the above rule because it should probably be removed,
+    but at this point we are about to go release candidate with 3.1 so it will have to wait.
+    When we do remove it, the main things it could effect are the Story Primer template and the dozen or so SIL LEAD Uganda SHRP templates.
+*/
+td {
+  resize: none;
+  /*don't show those cute little resize controls in Firefox 4 and greater*/
+  overflow: visible;
+  font-size: 143%;
+  line-height: 1.5;
+  min-height: 1.8em;
+  width: 100%;
+}
+div#bloomDataDiv {
+  display: none;
+}
+.centered {
+  text-align: center;
+}
+.centerJustify {
+  text-align: center;
+}
+.pageDescription {
+  display: none;
+}
+/*Our javascript (bloomediting.js) uses <label> elements to get help bubbles and placeholders on editable divs.*/
+label.bubble,
+label.placeholder {
+  display: none;
+}
+.superscript {
+  vertical-align: super;
+  font-size: 80%;
+}
+/* This is the html default, but our Browser.reset.* unfortunately overrides it. */
+sup {
+  font-size: smaller;
+}
+h1 {
+  font-size: 1.5em;
+}
+h2 {
+  font-size: 1.2em;
+}
+/* box-header is an idea we never implemented. We don't use it any more, but older
+books may contain divs with box-header-off, so we need a rule to hide them.*/
+.box-header-off {
+  display: none !important;
+}
+.bloom-imageContainer,
+.bloom-canvas {
+  overflow: hidden;
+}
+.customPage .bloom-canvas,
+.bloom-customLayout .bloom-canvas {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+.customPage .bloom-videoContainer,
+.bloom-customLayout .bloom-videoContainer {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  z-index: 1002;
+}
+.customPage .bloom-videoContainer.bloom-noVideoSelected,
+.bloom-customLayout .bloom-videoContainer.bloom-noVideoSelected {
+  background: url("video-placeholder.svg") no-repeat center;
+  background-size: contain;
+}
+.customPage .bloom-videoContainer video,
+.bloom-customLayout .bloom-videoContainer video {
+  height: 100%;
+  width: 100%;
+  max-height: 100%;
+  max-width: 100%;
+}
+.customPage .bloom-widgetContainer,
+.bloom-customLayout .bloom-widgetContainer {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  z-index: 1000;
+}
+.customPage .bloom-widgetContainer.bloom-noWidgetSelected,
+.bloom-customLayout .bloom-widgetContainer.bloom-noWidgetSelected {
+  background: url("widget-placeholder.svg") no-repeat center;
+  background-size: 50%;
+}
+.customPage .bloom-widgetContainer iframe,
+.bloom-customLayout .bloom-widgetContainer iframe {
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+}
+.customPage .bloom-link-grid,
+.bloom-customLayout .bloom-link-grid {
+  z-index: 1001;
+}
+.customPage .bloom-editable,
+.bloom-customLayout .bloom-editable {
+  overflow-y: hidden;
+}
+.customPage .bloom-translationGroup,
+.bloom-customLayout .bloom-translationGroup {
+  height: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+.customPage .bloom-canvas-button .bloom-translationGroup,
+.bloom-customLayout .bloom-canvas-button .bloom-translationGroup {
+  height: auto;
+}
+.customPage .split-pane-component,
+.bloom-customLayout .split-pane-component {
+  min-height: 1.5em;
+}
+.bloom-vertical-align-center:not(:has(.overflow)) {
+  justify-content: center;
+}
+.bloom-vertical-align-center:not(:has(.overflow)):not(.bloom-bilingual):not(.bloom-trilingual) .bloom-editable {
+  justify-content: center;
+}
+.bloom-vertical-align-bottom:not(:has(.overflow)) {
+  justify-content: flex-end;
+}
+.bloom-vertical-align-bottom:not(:has(.overflow)):not(.bloom-bilingual):not(.bloom-trilingual) .bloom-editable {
+  justify-content: flex-end;
+}
+/* ------------------------------------------------------
+/*		Visibility System
+/*		https://goo.gl/EgnSJo
+/* ------------------------------------------------------*/
+.bloom-editable {
+  display: none;
+  order: 99;
+}
+.bloom-translationGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--multilingual-editable-vertical-gap);
+}
+.bloom-content1 {
+  order: 0;
+}
+.bloom-content2 {
+  order: 1;
+}
+.bloom-content3 {
+  order: 2;
+}
+.bloom-showImageDescriptions .bloom-canvas .bloom-imageDescription {
+  display: flex;
+}
+.bloom-showImageDescriptions .bloom-canvas .bloom-imageDescription {
+  width: calc(50% - 3px);
+  height: 100%;
+  top: 0;
+  position: absolute;
+  right: 0;
+  box-sizing: border-box;
+  border-left: solid lightgray 1px;
+}
+div[data-book*="branding"] a:link,
+div[data-book*="branding"] a:visited {
+  color: unset;
+  text-decoration: unset;
+}
+.comical-generated {
+  z-index: 1001;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.-epub-media-overlay-active {
+  background-color: #febf00;
+}
+.bloom-audio-split-marker {
+  display: none;
+}
+body[data-bfhidepagenumbers*="allMedia"][data-bfhidepagenumbers*="allOrientations"]::after,
+body[data-bfhidepagenumbers*="print"][data-media*="print"][data-bfhidepagenumbers*="allOrientations"]::after,
+body[data-bfhidepagenumbers*="bloomReader"][data-media*="bloomReader"][data-bfhidepagenumbers*="allOrientations"]::after,
+body[data-bfhidepagenumbers*="epub"][data-media*="epub"][data-bfhidepagenumbers*="allOrientations"]::after,
+body[data-bfhidepagenumbers*="video"][data-media*="video"][data-bfhidepagenumbers*="allOrientations"]::after,
+body[data-bfhidepagenumbers*="allMedia"][data-bfhidepagenumbers*="landscape"] .bloom-page[class*="Landscape"]::after,
+body[data-bfhidepagenumbers*="print"][data-media*="print"][data-bfhidepagenumbers*="landscape"] .bloom-page[class*="Landscape"]::after,
+body[data-bfhidepagenumbers*="bloomReader"][data-media*="bloomReader"][data-bfhidepagenumbers*="landscape"] .bloom-page[class*="Landscape"]::after,
+body[data-bfhidepagenumbers*="epub"][data-media*="epub"][data-bfhidepagenumbers*="landscape"] .bloom-page[class*="Landscape"]::after,
+body[data-bfhidepagenumbers*="video"][data-media*="video"][data-bfhidepagenumbers*="landscape"] .bloom-page[class*="Landscape"]::after,
+body[data-bfhidepagenumbers*="allMedia"][data-bfhidepagenumbers*="portrait"] .bloom-page[class*="Portrait"]::after,
+body[data-bfhidepagenumbers*="print"][data-media*="print"][data-bfhidepagenumbers*="portrait"] .bloom-page[class*="Portrait"]::after,
+body[data-bfhidepagenumbers*="bloomReader"][data-media*="bloomReader"][data-bfhidepagenumbers*="portrait"] .bloom-page[class*="Portrait"]::after,
+body[data-bfhidepagenumbers*="epub"][data-media*="epub"][data-bfhidepagenumbers*="portrait"] .bloom-page[class*="Portrait"]::after,
+body[data-bfhidepagenumbers*="video"][data-media*="video"][data-bfhidepagenumbers*="portrait"] .bloom-page[class*="Portrait"]::after {
+  content: unset;
+}
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="allOrientations"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="allOrientations"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="allOrientations"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="allOrientations"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="allOrientations"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-translationGroup,
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-translationGroup {
+  visibility: hidden;
+}
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas,
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas,
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas,
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas,
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas,
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas,
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas,
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas,
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas,
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas,
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas,
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas,
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas,
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas,
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas {
+  background-color: black;
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 100%;
+  margin-top: 0;
+}
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Landscape"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Landscape"] {
+  width: 177.77777778mm;
+}
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Portrait"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Device16x9Portrait"] {
+  width: 100mm;
+}
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook7x5Landscape"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook7x5Landscape"] {
+  width: 959px;
+}
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="allOrientations"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="landscape"] .bloom-page[class*="Landscape"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="allMedia"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="print"][data-media*="print"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="bloomReader"][data-media*="bloomReader"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="epub"][data-media*="epub"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook2x3Portrait"],
+body[data-bffullscreenpicture*="video"][data-media*="video"][data-bffullscreenpicture*="portrait"] .bloom-page[class*="Portrait"] .bloom-canvas[class*="Ebook2x3Portrait"] {
+  width: 475px;
+}
+body[data-bftextoverlay*="allMedia"][data-bftextoverlay*="allOrientations"],
+body[data-bftextoverlay*="print"][data-media*="print"][data-bftextoverlay*="allOrientations"],
+body[data-bftextoverlay*="bloomReader"][data-media*="bloomReader"][data-bftextoverlay*="allOrientations"],
+body[data-bftextoverlay*="epub"][data-media*="epub"][data-bftextoverlay*="allOrientations"],
+body[data-bftextoverlay*="video"][data-media*="video"][data-bftextoverlay*="allOrientations"],
+body[data-bftextoverlay*="allMedia"][data-bftextoverlay*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bftextoverlay*="print"][data-media*="print"][data-bftextoverlay*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bftextoverlay*="bloomReader"][data-media*="bloomReader"][data-bftextoverlay*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bftextoverlay*="epub"][data-media*="epub"][data-bftextoverlay*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bftextoverlay*="video"][data-media*="video"][data-bftextoverlay*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bftextoverlay*="allMedia"][data-bftextoverlay*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bftextoverlay*="print"][data-media*="print"][data-bftextoverlay*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bftextoverlay*="bloomReader"][data-media*="bloomReader"][data-bftextoverlay*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bftextoverlay*="epub"][data-media*="epub"][data-bftextoverlay*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bftextoverlay*="video"][data-media*="video"][data-bftextoverlay*="portrait"] .bloom-page[class*="Portrait"] {
+  border-right: solid yellow;
+}
+body[data-bfnomargin*="allMedia"][data-bfnomargin*="allOrientations"],
+body[data-bfnomargin*="print"][data-media*="print"][data-bfnomargin*="allOrientations"],
+body[data-bfnomargin*="bloomReader"][data-media*="bloomReader"][data-bfnomargin*="allOrientations"],
+body[data-bfnomargin*="epub"][data-media*="epub"][data-bfnomargin*="allOrientations"],
+body[data-bfnomargin*="video"][data-media*="video"][data-bfnomargin*="allOrientations"],
+body[data-bfnomargin*="allMedia"][data-bfnomargin*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bfnomargin*="print"][data-media*="print"][data-bfnomargin*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bfnomargin*="bloomReader"][data-media*="bloomReader"][data-bfnomargin*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bfnomargin*="epub"][data-media*="epub"][data-bfnomargin*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bfnomargin*="video"][data-media*="video"][data-bfnomargin*="landscape"] .bloom-page[class*="Landscape"],
+body[data-bfnomargin*="allMedia"][data-bfnomargin*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bfnomargin*="print"][data-media*="print"][data-bfnomargin*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bfnomargin*="bloomReader"][data-media*="bloomReader"][data-bfnomargin*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bfnomargin*="epub"][data-media*="epub"][data-bfnomargin*="portrait"] .bloom-page[class*="Portrait"],
+body[data-bfnomargin*="video"][data-media*="video"][data-bfnomargin*="portrait"] .bloom-page[class*="Portrait"] {
+  border-bottom: solid green;
+}
+.bloom-editable.bloom-visibility-code-on {
+  display: block;
+}
+.bloom-vertical-align-center .bloom-editable.bloom-visibility-code-on,
+.bloom-vertical-align-bottom .bloom-editable.bloom-visibility-code-on {
+  display: flex;
+}
+.bloom-vertical-align-center .bloom-editable.bloom-visibility-code-on p,
+.bloom-vertical-align-bottom .bloom-editable.bloom-visibility-code-on p {
+  flex-shrink: 0;
+}
+.bloom-page:not(.bloom-customLayout) .coverBottomBookTopic {
+  display: var(--cover-topic-show);
+}
+.bloom-page:not(.bloom-customLayout) .coverBottomLangName {
+  display: var(--cover-languageName-show);
+}
+.bloom-page:not(.bloom-customLayout).cover .creditsRow {
+  display: var(--cover-creditsRow-show);
+}
+.Device16x9Landscape,
+.Ebook7x5Landscape,
+.PictureStoryLandscape {
+  background-color: black;
+}
+.split-pane.vertical-percent .split-pane-component.position-left > .split-pane-component-inner {
+  padding-right: calc(var(--page-verticalSplit-width) / 2);
+  box-sizing: border-box;
+}
+.split-pane.vertical-percent .split-pane-component.position-right > .split-pane-component-inner {
+  padding-left: calc(var(--page-verticalSplit-width) / 2);
+  box-sizing: border-box;
+}
+.split-pane.horizontal-percent .split-pane-component.position-top > .split-pane-component-inner {
+  padding-bottom: calc(var(--page-horizontalSplit-height) / 2);
+  box-sizing: border-box;
+}
+.split-pane.horizontal-percent .split-pane-component.position-bottom > .split-pane-component-inner {
+  padding-top: calc(var(--page-horizontalSplit-height) / 2);
+  box-sizing: border-box;
+}
+.bloom-page {
+  padding-top: calc((var(--page-margin-top) + min(var(--fullBleed-margin-add-y), var(--page-margin-top) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+  --padding-bottom-addition: calc(var(--pageNumber-show-multiplicand) * var(--pageNumber-extra-height));
+  padding-bottom: calc((var(--page-margin-bottom) + min(var(--fullBleed-margin-add-y), var(--page-margin-bottom) * 1000)) / var(--fullBleed-margin-scale) + var(--padding-bottom-addition));
+}
+.bloom-page.side-left {
+  padding-left: calc((var(--page-margin-left) + min(var(--fullBleed-margin-add-x), var(--page-margin-left) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+  padding-right: calc((var(--page-margin-right) + min(var(--fullBleed-margin-add-x), var(--page-margin-right) * 1000)) / var(--fullBleed-margin-scale) + var(--page-gutter));
+}
+.bloom-page.side-right {
+  padding-left: calc((var(--page-margin-left) + min(var(--fullBleed-margin-add-x), var(--page-margin-left) * 1000)) / var(--fullBleed-margin-scale) + var(--page-gutter));
+  padding-right: calc((var(--page-margin-right) + min(var(--fullBleed-margin-add-x), var(--page-margin-right) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+}
+.bloom-page.outsideFrontCover,
+.bloom-page.outsideBackCover {
+  padding-top: calc((var(--cover-margin-top) + min(var(--fullBleed-margin-add-y), var(--cover-margin-top) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+  padding-bottom: calc((var(--cover-margin-bottom) + min(var(--fullBleed-margin-add-y), var(--cover-margin-bottom) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+}
+div.bloom-page.coverColor {
+  background-color: var(--cover-background-color) !important;
+}
+.bloom-page[class*="Ebook"].side-left,
+.bloom-page[class*="Device"].side-left,
+.calendarFold.side-left,
+.screen-only.side-left,
+.bloomPlayer-page .bloom-page.side-left,
+.bloom-page[class*="Ebook"].side-right,
+.bloom-page[class*="Device"].side-right,
+.calendarFold.side-right,
+.screen-only.side-right,
+.bloomPlayer-page .bloom-page.side-right {
+  padding-left: calc((var(--page-margin-left) + min(var(--fullBleed-margin-add-x), var(--page-margin-left) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+  padding-right: calc((var(--page-margin-left) + min(var(--fullBleed-margin-add-x), var(--page-margin-left) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+}
+.bloom-page.outsideBackCover.side-left,
+.bloom-page.outsideFrontCover.side-left,
+.bloom-page.outsideBackCover.side-right,
+.bloom-page.outsideFrontCover.side-right {
+  padding-left: calc((var(--cover-margin-side) + min(var(--fullBleed-margin-add-x), var(--cover-margin-side) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+  padding-right: calc((var(--cover-margin-side) + min(var(--fullBleed-margin-add-x), var(--cover-margin-side) * 1000)) / var(--fullBleed-margin-scale) + 0px);
+}
+.playground .marginBox:after {
+  content: "PLAYGROUND";
+  color: red;
+  font-family: sans-serif;
+  font-size: 17px;
+  transform: rotate(-37deg);
+  transform-origin: 0 0;
+  z-index: 1000;
+  opacity: 0.5;
+  filter: blur(1px);
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  border: solid;
+  border-radius: 7px;
+  padding: 5px;
+}
+.bloom-page {
+  display: block;
+  box-sizing: border-box;
+  background-color: var(--page-frame-color, var(--page-background-color)) !important;
+}
+.bloom-page .split-pane-component-inner > .bloom-translationGroup {
+  background-color: var(--marginBox-background-color) !important;
+}
+.bloom-page.bloom-frontMatter,
+.bloom-page.bloom-backMatter {
+  background-color: white !important;
+}
+.bloom-page:not(.bloom-templateMode) {
+  overflow: hidden;
+}
+.bloom-page.outsideFrontCover.cover-is-image {
+  --cover-margin-side: 0mm;
+  --cover-margin-top: 0mm;
+  --cover-margin-bottom: 0mm;
+}
+.bloom-page.outsideFrontCover.cover-is-image .bloom-canvas-element.bloom-backgroundImage img.bloom-imageLoadError {
+  padding: 20px;
+}
+/* About the calc() here: depending on the margin, we may need to adjust the padding of the text to make it so that
+you get less padding on the side of the text that is next to edge of the page.
+
+About the "multiplicand" value: We don't want to do the aforementioned adjustment if the page margin is not providing a visual buffer.
+The buffer would be absent if the marginBox had a border or the page has a background color that is different from the marginBox color.*/
+.mixinLeftTgPadding {
+  padding-left: calc(var(--topLevel-text-padding-left) - (var(--page-margin-left) * var(--page-and-marginBox-are-same-color-multiplicand)));
+}
+.mixinRightTgPadding {
+  padding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+}
+.mixinTopTgPadding {
+  padding-top: calc(var(--topLevel-text-padding-top) - (var(--page-margin-top) * var(--page-and-marginBox-are-same-color-multiplicand)));
+}
+.mixinBottomTgPadding {
+  --amountOfExtraMarginAddedForPageNumber: calc(var(--pageNumber-extra-height) * var(--pageNumber-show-multiplicand));
+  --totalBottomMargin: calc(var(--page-margin-bottom) + var(--amountOfExtraMarginAddedForPageNumber));
+  --amountOfVisualPaddingProvidedByBottomMargin: calc(var(--totalBottomMargin) * var(--page-and-marginBox-are-same-color-multiplicand));
+  padding-bottom: calc(var(--topLevel-text-padding-bottom) - var(--amountOfVisualPaddingProvidedByBottomMargin));
+}
+.mixinLeftTgInset {
+  --tgOuterInset-left: var(--fullBleed-textBoxInset-left);
+}
+.mixinRightTgInset {
+  --tgOuterInset-right: var(--fullBleed-textBoxInset-right);
+}
+.mixinTopTgInset {
+  --tgOuterInset-top: var(--fullBleed-textBoxInset-top);
+}
+.mixinBottomTgInset {
+  --tgOuterInset-bottom: var(--fullBleed-textBoxInset-bottom);
+}
+.mixinApplyTgInsetFrame {
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.bloom-translationGroup > .bloom-editable > p:last-child {
+  margin-bottom: 0 !important;
+}
+.marginBox {
+  /* on these "inner" edges, we don't need to consider the page margin */
+}
+.marginBox > .split-pane-component-inner > .bloom-translationGroup,
+.marginBox > .split-pane > .split-pane-component > .split-pane-component-inner > .bloom-translationGroup {
+  --tgOuterInset-left: 0mm;
+  --tgOuterInset-right: 0mm;
+  --tgOuterInset-top: 0mm;
+  --tgOuterInset-bottom: 0mm;
+  padding-left: calc(var(--topLevel-text-padding-left) - (var(--page-margin-left) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-top: calc(var(--topLevel-text-padding-top) - (var(--page-margin-top) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --amountOfExtraMarginAddedForPageNumber: calc(var(--pageNumber-extra-height) * var(--pageNumber-show-multiplicand));
+  --totalBottomMargin: calc(var(--page-margin-bottom) + var(--amountOfExtraMarginAddedForPageNumber));
+  --amountOfVisualPaddingProvidedByBottomMargin: calc(var(--totalBottomMargin) * var(--page-and-marginBox-are-same-color-multiplicand));
+  padding-bottom: calc(var(--topLevel-text-padding-bottom) - var(--amountOfVisualPaddingProvidedByBottomMargin));
+  --tgOuterInset-left: var(--fullBleed-textBoxInset-left);
+  --tgOuterInset-right: var(--fullBleed-textBoxInset-right);
+  --tgOuterInset-top: var(--fullBleed-textBoxInset-top);
+  --tgOuterInset-bottom: var(--fullBleed-textBoxInset-bottom);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.marginBox > .split-pane-component-inner > .bloom-translationGroup.bloom-background-gray,
+.marginBox > .split-pane > .split-pane-component > .split-pane-component-inner > .bloom-translationGroup.bloom-background-gray {
+  padding-top: var(--topLevel-text-padding-top);
+  padding-bottom: var(--topLevel-text-padding-bottom);
+  padding-right: var(--topLevel-text-padding-right);
+  padding-left: var(--topLevel-text-padding-left);
+}
+.marginBox > .split-pane-component-inner > .bloom-table,
+.marginBox > .split-pane > .split-pane-component > .split-pane-component-inner > .bloom-table {
+  --table-textPadding-left: calc(var(--topLevel-text-padding-left) - (var(--page-margin-left) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --table-textPadding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --tgOuterInset-left: calc(var(--fullBleed-textBoxInset-left) + max(0px, var(--table-textPadding-left)));
+  --tgOuterInset-right: calc(var(--fullBleed-textBoxInset-right) + max(0px, var(--table-textPadding-right)));
+  --tgOuterInset-top: var(--fullBleed-textBoxInset-top);
+  --tgOuterInset-bottom: var(--fullBleed-textBoxInset-bottom);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.marginBox > .split-pane:has(
+            > .split-pane-component
+                > .split-pane-component-inner
+                > .bloom-translationGroup.bloom-background-gray
+        ) > .split-pane-component > .split-pane-component-inner > .bloom-table {
+  --table-textPadding-left: var(--topLevel-text-padding-left);
+  --table-textPadding-right: var(--topLevel-text-padding-right);
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-left > .split-pane-component-inner > .bloom-table {
+  --tgOuterInset-right: 0mm;
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-right > .split-pane-component-inner > .bloom-table {
+  --tgOuterInset-left: 0mm;
+}
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-top > .split-pane-component-inner > .bloom-table {
+  --tgOuterInset-bottom: 0mm;
+}
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .bloom-table {
+  --tgOuterInset-top: 0mm;
+}
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .bloom-translationGroup {
+  padding-top: var(--topLevel-text-padding-top);
+  --tgOuterInset-top: 0mm;
+}
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-top > .split-pane-component-inner > .bloom-translationGroup {
+  padding-bottom: var(--topLevel-text-padding-bottom);
+  --tgOuterInset-bottom: 0mm;
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-left > .split-pane-component-inner > .bloom-translationGroup {
+  padding-right: var(--topLevel-text-padding-right);
+  --tgOuterInset-right: 0mm;
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-right > .split-pane-component-inner > .bloom-translationGroup {
+  padding-left: var(--topLevel-text-padding-left);
+  --tgOuterInset-left: 0mm;
+}
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .bloom-translationGroup,
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .bloom-translationGroup {
+  --tgOuterInset-left: 0mm;
+  --tgOuterInset-right: 0mm;
+  --tgOuterInset-top: 0mm;
+  --tgOuterInset-bottom: 0mm;
+  padding-top: var(--topLevel-text-padding-top);
+  padding-left: calc(var(--topLevel-text-padding-left) - (var(--page-margin-left) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --amountOfExtraMarginAddedForPageNumber: calc(var(--pageNumber-extra-height) * var(--pageNumber-show-multiplicand));
+  --totalBottomMargin: calc(var(--page-margin-bottom) + var(--amountOfExtraMarginAddedForPageNumber));
+  --amountOfVisualPaddingProvidedByBottomMargin: calc(var(--totalBottomMargin) * var(--page-and-marginBox-are-same-color-multiplicand));
+  padding-bottom: calc(var(--topLevel-text-padding-bottom) - var(--amountOfVisualPaddingProvidedByBottomMargin));
+  --tgOuterInset-left: var(--fullBleed-textBoxInset-left);
+  --tgOuterInset-right: var(--fullBleed-textBoxInset-right);
+  --tgOuterInset-bottom: var(--fullBleed-textBoxInset-bottom);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.marginBox > .split-pane.horizontal-percent > .split-pane-component.position-top > .split-pane.horizontal-percent > .split-pane-component.position-top > .split-pane-component-inner > .bloom-translationGroup {
+  --tgOuterInset-left: 0mm;
+  --tgOuterInset-right: 0mm;
+  --tgOuterInset-top: 0mm;
+  --tgOuterInset-bottom: 0mm;
+  padding-top: calc(var(--topLevel-text-padding-top) - (var(--page-margin-top) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-left: calc(var(--topLevel-text-padding-left) - (var(--page-margin-left) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-bottom: var(--topLevel-text-padding-bottom);
+  --tgOuterInset-top: var(--fullBleed-textBoxInset-top);
+  --tgOuterInset-left: var(--fullBleed-textBoxInset-left);
+  --tgOuterInset-right: var(--fullBleed-textBoxInset-right);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-left > .split-pane-component-inner > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .bloom-translationGroup {
+  --tgOuterInset-left: 0mm;
+  --tgOuterInset-right: 0mm;
+  --tgOuterInset-top: 0mm;
+  --tgOuterInset-bottom: 0mm;
+  padding-top: var(--topLevel-text-padding-top);
+  padding-right: var(--topLevel-text-padding-right);
+  padding-left: calc(var(--topLevel-text-padding-left) - (var(--page-margin-left) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --amountOfExtraMarginAddedForPageNumber: calc(var(--pageNumber-extra-height) * var(--pageNumber-show-multiplicand));
+  --totalBottomMargin: calc(var(--page-margin-bottom) + var(--amountOfExtraMarginAddedForPageNumber));
+  --amountOfVisualPaddingProvidedByBottomMargin: calc(var(--totalBottomMargin) * var(--page-and-marginBox-are-same-color-multiplicand));
+  padding-bottom: calc(var(--topLevel-text-padding-bottom) - var(--amountOfVisualPaddingProvidedByBottomMargin));
+  --tgOuterInset-left: var(--fullBleed-textBoxInset-left);
+  --tgOuterInset-bottom: var(--fullBleed-textBoxInset-bottom);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-right > .split-pane-component-inner > .split-pane.horizontal-percent > .split-pane-component.position-bottom > .split-pane-component-inner > .bloom-translationGroup {
+  --tgOuterInset-left: 0mm;
+  --tgOuterInset-right: 0mm;
+  --tgOuterInset-top: 0mm;
+  --tgOuterInset-bottom: 0mm;
+  padding-top: var(--topLevel-text-padding-top);
+  padding-left: var(--topLevel-text-padding-left);
+  padding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --amountOfExtraMarginAddedForPageNumber: calc(var(--pageNumber-extra-height) * var(--pageNumber-show-multiplicand));
+  --totalBottomMargin: calc(var(--page-margin-bottom) + var(--amountOfExtraMarginAddedForPageNumber));
+  --amountOfVisualPaddingProvidedByBottomMargin: calc(var(--totalBottomMargin) * var(--page-and-marginBox-are-same-color-multiplicand));
+  padding-bottom: calc(var(--topLevel-text-padding-bottom) - var(--amountOfVisualPaddingProvidedByBottomMargin));
+  --tgOuterInset-right: var(--fullBleed-textBoxInset-right);
+  --tgOuterInset-bottom: var(--fullBleed-textBoxInset-bottom);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.marginBox > .split-pane.vertical-percent > .split-pane-component.position-right > .split-pane-component-inner > .split-pane.horizontal-percent > .split-pane-component.position-top > .split-pane-component-inner > .bloom-translationGroup {
+  --tgOuterInset-left: 0mm;
+  --tgOuterInset-right: 0mm;
+  --tgOuterInset-top: 0mm;
+  --tgOuterInset-bottom: 0mm;
+  padding-bottom: var(--topLevel-text-padding-bottom);
+  padding-left: var(--topLevel-text-padding-left);
+  padding-right: calc(var(--topLevel-text-padding-right) - (var(--page-margin-right) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  padding-top: calc(var(--topLevel-text-padding-top) - (var(--page-margin-top) * var(--page-and-marginBox-are-same-color-multiplicand)));
+  --tgOuterInset-right: var(--fullBleed-textBoxInset-right);
+  --tgOuterInset-top: var(--fullBleed-textBoxInset-top);
+  margin-left: var(--tgOuterInset-left);
+  margin-right: var(--tgOuterInset-right);
+  margin-top: var(--tgOuterInset-top);
+  box-sizing: border-box;
+  width: calc(100% - var(--tgOuterInset-left) - var(--tgOuterInset-right));
+  height: calc(100% - var(--tgOuterInset-top) - var(--tgOuterInset-bottom));
+}
+.bloom-page {
+  /* All of these default to the general one, then can be overridden as needed */
+  --cover-margin-top: var(--page-margin);
+  --cover-margin-bottom: var(--page-margin);
+  --cover-margin-side: var(--page-margin);
+  --page-margin-top: var(--page-margin);
+  --page-margin-bottom: var(--page-margin);
+  --page-margin-left: var(--page-margin);
+  --page-margin-right: var(--page-margin);
+  --topLevel-text-padding-top: var(--topLevel-text-padding);
+  --topLevel-text-padding-bottom: var(--topLevel-text-padding);
+  --topLevel-text-padding-right: var(--topLevel-text-padding);
+  --topLevel-text-padding-left: var(--topLevel-text-padding);
+  --fullBleed-margin-add-x: 0mm;
+  --fullBleed-margin-add-y: 0mm;
+  --fullBleed-margin-scale: 1;
+  --fullBleed-textBoxInset-left: 0mm;
+  --fullBleed-textBoxInset-right: 0mm;
+  --fullBleed-textBoxInset-top: 0mm;
+  --fullBleed-textBoxInset-bottom: 0mm;
+}
+/* bloom-table: structural / read-time styles.
+   These rules are required wherever a table is rendered, including static
+   reader/publish views that do not run the table's JavaScript. The edit-only
+   styles (selection highlighting, boundary hints, contenteditable
+   affordances) live in bloom-table-edit.css and should be included only in an
+   editing context. */
+
+:root {
+  --cell-bg: #fff;
+  --cell-padding: 8px 10px;
+  /* Default edge border (used by renderer when no data-border-default is provided) */
+  --edge-default-weight: 1;
+  --edge-default-style: solid;
+  --edge-default-color: #000;
+}
+
+.bloom-table {
+  display: grid;
+  width: 100%;
+  height: 100%;
+
+  gap: var(--gap, 0);
+  background: var(--bg, transparent);
+}
+
+.bloom-cell {
+  background: var(--cell-bg);
+  padding: var(--cell-padding);
+
+  background: var(--this-bg, var(--cell-bg));
+  padding: var(--this-padding, var(--cell-padding));
+
+  grid-column: span var(--span-x, 1);
+  grid-row: span var(--span-y, 1);
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* A table with data-shrink-limit caps its Shrink columns with fit-content(),
+   whose minimum is the cells' own minimum: for text, the longest word, so one
+   URL would push the grid past the table. Every other track the renderer writes
+   names its own minimum, so this reaches only those columns (see cappedHugRule
+   in table-renderer.ts). */
+.bloom-table[data-shrink-limit] > .bloom-cell {
+  min-width: 0;
+}
+
+/* A skipped cell is one that is logically "covered" by
+   a previous cell's row or column span. We hide it
+   completely so the CSS grid layout ignores it. */
+.bloom-cell.bloom-skip {
+  display: none;
+}
+
+.bloom-cell:nth-of-type(odd) {
+  border-radius: var(--cell-border-radius-odd);
+}
+/* removed outline-based even-cell override */
+
+/* Remove padding when the cell contains a table */
+.bloom-cell[data-content-type="table"] {
+  --this-padding: 0;
+}
+
+/* Non-text content (image, video, nested table) conforms to its cell rather
+   than the other way around. The content element is taken out of normal flow so
+   its intrinsic size never drives the grid track size (which would otherwise
+   make the cell grow when switching content type); it is then stretched to fill
+   whatever size the cell already has. Switching a cell's content type therefore
+   never changes the cell's size. */
+.bloom-cell[data-content-type="image"],
+.bloom-cell[data-content-type="video"],
+.bloom-cell[data-content-type="table"] {
+  position: relative;
+  /* clip, not hidden: a hidden box is still a scroll container, and focusing a
+     cell of a nested table (e.g. the new cell after an add) scrolls it into
+     view. The stuck scrollTop then shifts the whole nested table out of
+     alignment with the host cell's borders. clip forbids all scrolling. */
+  overflow: clip;
+}
+.bloom-cell[data-content-type="image"] > img,
+.bloom-cell[data-content-type="video"] > video,
+.bloom-cell[data-content-type="table"] > .bloom-table {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Replaced media is scaled to fit (preserving aspect ratio) inside that box. */
+.bloom-cell[data-content-type="image"] > img,
+.bloom-cell[data-content-type="video"] > video {
+  object-fit: contain;
+}
+
+.bloom-cell:has(> .bloom-translationGroup) {
+  overflow: clip;
+  overflow-clip-margin: content-box;
+}
+/*# sourceMappingURL=basePage.css.map */
+/*# sourceMappingURL=basePage.css.map */

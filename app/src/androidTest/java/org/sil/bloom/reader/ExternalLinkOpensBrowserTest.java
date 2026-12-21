@@ -5,13 +5,8 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.view.InputDevice;
-import android.view.MotionEvent;
 
 import androidx.test.core.app.ActivityScenario;
-import androidx.test.espresso.action.GeneralClickAction;
-import androidx.test.espresso.action.Press;
-import androidx.test.espresso.action.Tap;
 import androidx.test.espresso.intent.Intents;
 import androidx.test.espresso.web.webdriver.Locator;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -29,12 +24,10 @@ import org.junit.runner.RunWith;
 import java.io.File;
 import java.io.IOException;
 
-import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.intent.Intents.intended;
 import static androidx.test.espresso.intent.Intents.intending;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasAction;
 import static androidx.test.espresso.intent.matcher.IntentMatchers.hasData;
-import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.web.assertion.WebViewAssertions.webMatches;
 import static androidx.test.espresso.web.model.Atoms.castOrDie;
 import static androidx.test.espresso.web.model.Atoms.script;
@@ -125,22 +118,13 @@ public class ExternalLinkOpensBrowserTest {
     // window.open, which the WebView allows only during a user gesture, so a click that a
     // script dispatches (Espresso-Web's webClick) would not open anything.
     private void tapLink() {
-        // The middle of the link's first line box, in CSS pixels, and the device pixel ratio.
-        String position = onWebView()
+        // The middle of the link's first line box, in CSS pixels.
+        AndroidTestHelper.tapAt(onWebView()
                 .perform(script(
                         "var box = document.querySelector(\"" + LINK_SELECTOR + "\").getClientRects()[0];"
-                                + " return (box.left + box.width / 2) + ',' + (box.top + box.height / 2)"
-                                + " + ',' + window.devicePixelRatio;",
+                                + " return (box.left + box.width / 2) + ',' + (box.top + box.height / 2);",
                         castOrDie(String.class)))
-                .get();
-        String[] parts = position.split(",");
-        final float x = Float.parseFloat(parts[0]) * Float.parseFloat(parts[2]);
-        final float y = Float.parseFloat(parts[1]) * Float.parseFloat(parts[2]);
-        onView(withId(R.id.bloom_player)).perform(new GeneralClickAction(Tap.SINGLE, view -> {
-            int[] location = new int[2];
-            view.getLocationOnScreen(location);
-            return new float[] { location[0] + x, location[1] + y };
-        }, Press.FINGER, InputDevice.SOURCE_TOUCHSCREEN, MotionEvent.BUTTON_PRIMARY));
+                .get());
     }
 
     // The click goes through bloom-player's handler and the WebView before the intent is sent.

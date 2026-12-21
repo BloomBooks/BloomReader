@@ -4,7 +4,12 @@ import android.content.Context;
 import android.content.res.AssetManager;
 import android.os.ParcelFileDescriptor;
 import android.util.Log;
+import android.view.InputDevice;
+import android.view.MotionEvent;
 
+import androidx.test.espresso.action.GeneralClickAction;
+import androidx.test.espresso.action.Press;
+import androidx.test.espresso.action.Tap;
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import java.io.File;
@@ -15,6 +20,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.matcher.ViewMatchers.withId;
+import static androidx.test.espresso.web.model.Atoms.castOrDie;
+import static androidx.test.espresso.web.model.Atoms.script;
+import static androidx.test.espresso.web.sugar.Web.onWebView;
 
 /*
     Helper methods for running on-device tests
@@ -100,5 +111,33 @@ public class AndroidTestHelper {
             }
             zip.closeEntry();
         }
+    }
+
+    // Taps the middle of the element that the script expression returns, in the reader's
+    // bloom-player WebView, with a real touch (see tapAt).
+    public static void tapElement(String elementExpression) {
+        tapAt(onWebView(withId(R.id.bloom_player))
+                .perform(script("var box = (" + elementExpression + ").getBoundingClientRect();"
+                        + " return (box.left + box.width / 2) + ',' + (box.top + box.height / 2);",
+                        castOrDie(String.class)))
+                .get());
+    }
+
+    // Taps the reader's bloom-player WebView at "x,y", in the page's CSS pixels, with a real
+    // touch. bloom-player's buttons and gestures need one: the WebView lets some of what they
+    // do (window.open, for one) happen only during a user gesture, which a click that a script
+    // dispatches (Espresso-Web's webClick) is not.
+    public static void tapAt(String cssPosition) {
+        String[] parts = cssPosition.split(",");
+        float ratio = Float.parseFloat(onWebView(withId(R.id.bloom_player))
+                .perform(script("return '' + window.devicePixelRatio;", castOrDie(String.class)))
+                .get());
+        final float x = Float.parseFloat(parts[0]) * ratio;
+        final float y = Float.parseFloat(parts[1]) * ratio;
+        onView(withId(R.id.bloom_player)).perform(new GeneralClickAction(Tap.SINGLE, view -> {
+            int[] location = new int[2];
+            view.getLocationOnScreen(location);
+            return new float[] { location[0] + x, location[1] + y };
+        }, Press.FINGER, InputDevice.SOURCE_TOUCHSCREEN, MotionEvent.BUTTON_PRIMARY));
     }
 }

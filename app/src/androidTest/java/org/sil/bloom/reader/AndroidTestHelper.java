@@ -15,6 +15,7 @@ import androidx.test.espresso.action.Swipe;
 import androidx.test.espresso.action.Tap;
 import androidx.test.platform.app.InstrumentationRegistry;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -85,32 +86,61 @@ public class AndroidTestHelper {
     // .bloompub named bookFileName in the app's cache folder, and returns that file.
     public static File makeBloomPubFromAssets(Context targetContext, String assetFolder,
             String bookFileName) throws IOException {
+        return makeBloomPubFromAssets(targetContext, assetFolder, bookFileName, null, null, null);
+    }
+
+    // Like makeBloomPubFromAssets above, but in the book's file entryToChange (a path in the
+    // book, such as "my-book.htm"), which is UTF-8 text, it replaces each occurrence of
+    // textToFind with replacement. It throws when that file does not hold textToFind, so that a
+    // test cannot go on with a book that it did not change.
+    public static File makeBloomPubFromAssets(Context targetContext, String assetFolder,
+            String bookFileName, String entryToChange, String textToFind, String replacement)
+            throws IOException {
         AssetManager assets = InstrumentationRegistry.getInstrumentation().getContext().getAssets();
         File book = new File(targetContext.getCacheDir(), bookFileName);
+        boolean[] changed = { false };
         try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(book))) {
-            addAssetsToZip(assets, assetFolder, "", zip);
+            addAssetsToZip(assets, assetFolder, "", zip, entryToChange, textToFind, replacement,
+                    changed);
         }
+        if (entryToChange != null && !changed[0])
+            throw new IOException("The book's " + entryToChange + " does not hold \""
+                    + textToFind + "\"");
         return book;
     }
 
-    // Adds each file under assetFolder/pathInBook to the zip, as pathInBook/<its name>.
-    // AssetManager.list returns the names in a folder, and nothing for a file.
+    // Adds each file under assetFolder/pathInBook to the zip, as pathInBook/<its name>, with the
+    // change that makeBloomPubFromAssets asks for in entryToChange. It sets changed[0] when it
+    // made that change. AssetManager.list returns the names in a folder, and nothing for a file.
     private static void addAssetsToZip(AssetManager assets, String assetFolder, String pathInBook,
-            ZipOutputStream zip) throws IOException {
+            ZipOutputStream zip, String entryToChange, String textToFind, String replacement,
+            boolean[] changed) throws IOException {
         String folder = pathInBook.isEmpty() ? assetFolder : assetFolder + "/" + pathInBook;
         for (String name : assets.list(folder)) {
             String entryName = pathInBook.isEmpty() ? name : pathInBook + "/" + name;
             String[] children = assets.list(assetFolder + "/" + entryName);
             if (children != null && children.length > 0) {
-                addAssetsToZip(assets, assetFolder, entryName, zip);
+                addAssetsToZip(assets, assetFolder, entryName, zip, entryToChange, textToFind,
+                        replacement, changed);
                 continue;
             }
             zip.putNextEntry(new ZipEntry(entryName));
             try (InputStream in = assets.open(assetFolder + "/" + entryName)) {
+                ByteArrayOutputStream content = new ByteArrayOutputStream();
                 byte[] buffer = new byte[8192];
                 int count;
                 while ((count = in.read(buffer)) > 0)
-                    zip.write(buffer, 0, count);
+                    content.write(buffer, 0, count);
+                byte[] bytes = content.toByteArray();
+                if (entryName.equals(entryToChange)) {
+                    String text = new String(bytes, StandardCharsets.UTF_8);
+                    if (text.contains(textToFind)) {
+                        changed[0] = true;
+                        bytes = text.replace(textToFind, replacement)
+                                .getBytes(StandardCharsets.UTF_8);
+                    }
+                }
+                zip.write(bytes);
             }
             zip.closeEntry();
         }

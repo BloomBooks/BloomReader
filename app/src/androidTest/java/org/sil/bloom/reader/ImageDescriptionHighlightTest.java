@@ -67,9 +67,10 @@ public class ImageDescriptionHighlightTest {
     private static final String PAGE_DESCRIPTION = "page-description";
     private static final String PAGE_TEXT = "page-text";
 
-    // Installed in bloom-player's page. Each time the narration highlight moves, it notes which recording has it and
-    // which elements carry the picture highlight (ui-audioCurrentImg), with how each is drawn,
-    // in window.__narrationMoments.
+    // Installed in bloom-player's page. Each time the narration highlight moves, it notes in
+    // window.__narrationMoments which recording has it ("" when none has, as after a page's
+    // narration ends) and which elements carry the picture highlight (ui-audioCurrentImg), with
+    // how each is drawn.
     private static final String RECORD_WHAT_IS_HIGHLIGHTED_SCRIPT =
             // Until the WebView has loaded bloom-player's page, a recorder would be lost when
             // that page replaces the document.
@@ -90,7 +91,8 @@ public class ImageDescriptionHighlightTest {
             + "        var style = getComputedStyle(element);"
             + "        var page = element.closest('.bloom-page');"
             + "        return {"
-            + "          page: page && page.classList.contains('outsideFrontCover') ? 'cover' : 'content',"
+            + "          page: page && page.classList.contains('outsideFrontCover')"
+            + "            ? 'cover' : 'content',"
             + "          kind: element.classList.contains('bloom-canvas') ? 'bloom-canvas'"
             + "            : element.classList.contains('bloom-imageContainer') ? 'bloom-imageContainer'"
             + "            : element.className,"
@@ -101,7 +103,7 @@ public class ImageDescriptionHighlightTest {
             + "      });"
             + "    var moment = { playing: playing.join(','), pictures: pictures };"
             + "    var key = JSON.stringify(moment);"
-            + "    if (key !== last && playing.length) {"
+            + "    if (key !== last) {"
             + "      last = key;"
             + "      moments.push(moment);"
             + "    }"
@@ -148,11 +150,11 @@ public class ImageDescriptionHighlightTest {
         swipeTo(swipeLeft(), "the next page", "!" + COVER_IS_SHOWN);
         swipeTo(swipeRight(), "the cover", COVER_IS_SHOWN);
 
-        // The front cover: its picture is highlighted while its description plays, and no
-        // picture is while the title plays.
+        // The front cover: no picture is highlighted while the title plays, and its picture is
+        // while its description plays.
+        expectNoPictureHighlighted(momentsWhile(COVER_TITLE));
         expectOnlyPictureHighlighted(momentsWhile(COVER_DESCRIPTION), "cover",
                 "bloom-imageContainer");
-        expectNoPictureHighlighted(momentsWhile(COVER_TITLE));
 
         // The content page, which a reader reaches by swiping.
         swipeToPageWith(PAGE_DESCRIPTION);
@@ -181,8 +183,9 @@ public class ImageDescriptionHighlightTest {
         }
     }
 
-    // Waits until the narration highlight has reached the recording, then returns each moment
-    // that was recorded while it had the highlight.
+    // Waits until the narration highlight has reached the recording and then moved on from it
+    // (to another recording, or to none when the page's narration ends), so that the recording
+    // has played to its end. Returns each moment that was recorded while it had the highlight.
     private List<JSONObject> momentsWhile(String recording) throws JSONException {
         long deadline = System.currentTimeMillis() + WAIT_MS;
         while (true) {
@@ -191,16 +194,21 @@ public class ImageDescriptionHighlightTest {
                             castOrDie(String.class)))
                     .get());
             List<JSONObject> matching = new ArrayList<>();
+            boolean movedOn = false;
             for (int i = 0; i < moments.length(); i++) {
                 JSONObject moment = moments.getJSONObject(i);
-                if (moment.getString("playing").equals(recording))
+                if (moment.getString("playing").equals(recording)) {
                     matching.add(moment);
+                    movedOn = false;
+                } else if (!matching.isEmpty()) {
+                    movedOn = true;
+                }
             }
-            if (!matching.isEmpty())
+            if (movedOn)
                 return matching;
             if (System.currentTimeMillis() > deadline)
-                fail("The narration highlight never reached " + recording + ". It reached: "
-                        + moments);
+                fail("The narration highlight did not reach " + recording
+                        + " and move on from it. It went: " + moments);
             AndroidTestHelper.sleep(250);
         }
     }

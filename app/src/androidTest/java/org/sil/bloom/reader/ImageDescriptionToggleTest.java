@@ -53,6 +53,9 @@ import static org.junit.Assert.fail;
 public class ImageDescriptionToggleTest {
     private static final String BOOK_ASSET_FOLDER = "imageDescriptionTalkingBook";
     private static final long WAIT_MS = 30000;
+    // How long the page must stay silent before the test takes its narration as ended.
+    // bloom-player starts a page's next recording as soon as one ends.
+    private static final long SILENCE_AT_END_MS = 3000;
 
     // The ids of the content page's recordings, in the order that the page has them.
     private static final String PAGE_DESCRIPTION = "page-description";
@@ -228,26 +231,38 @@ public class ImageDescriptionToggleTest {
                 + " window.__noteNarration(); return true; })()", Boolean.class);
     }
 
-    // Waits until the narration has reached the page's last recording and moved on from it,
-    // which it does when the page's narration ends, and returns each of the page's recordings
+    // Waits until the page's narration has ended, and returns each of the page's recordings
     // read since the record was emptied, in order. (The record also holds the cover's, read
     // before the swipe to the page.) A recording that bloom-player starts more than once, as
     // when it starts a page's narration again, counts once.
+    //
+    // The narration has ended when it has read the page's last recording and no recording has
+    // had the highlight since, for longer than bloom-player ever takes to go from one recording
+    // to the next. So a description that started late, after the text, would still be counted.
     private List<String> recordingsReadUntilPageEnds() throws JSONException {
         long deadline = System.currentTimeMillis() + WAIT_MS;
+        int silentSince = -1;
+        long silentFrom = 0;
         while (true) {
             JSONArray moments = new JSONArray(evaluate(
                     "JSON.stringify(window.__narrationMoments)", String.class));
             List<String> read = new ArrayList<>();
-            boolean ended = false;
             for (int i = 0; i < moments.length(); i++) {
                 String playing = moments.getString(i);
-                ended = read.contains(PAGE_TEXT) && !playing.equals(PAGE_TEXT);
                 if (PAGE_RECORDINGS.contains(playing) && !read.contains(playing))
                     read.add(playing);
             }
-            if (ended)
+            boolean silent = read.contains(PAGE_TEXT)
+                    && moments.getString(moments.length() - 1).isEmpty();
+            if (!silent) {
+                silentSince = -1;
+            } else if (silentSince != moments.length()) {
+                // A new silence: the record changed since the last look.
+                silentSince = moments.length();
+                silentFrom = System.currentTimeMillis();
+            } else if (System.currentTimeMillis() - silentFrom >= SILENCE_AT_END_MS) {
                 return read;
+            }
             if (System.currentTimeMillis() > deadline)
                 fail("The page's narration did not reach " + PAGE_TEXT
                         + " and end. It went: " + moments);

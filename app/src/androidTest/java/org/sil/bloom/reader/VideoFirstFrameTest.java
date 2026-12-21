@@ -79,9 +79,12 @@ public class VideoFirstFrameTest {
     // not a frame of one color.
     private static final int MIN_FRAME_CONTRAST = 60;
 
-    // A script expression for the video of the "Just Video" page while that page is shown.
-    private static final String ACTIVE_VIDEO = "document.querySelector('.swiper-slide-active"
-            + " video:has(source[src$=\"" + VIDEO_FILE + "\"])')";
+    // A script expression for the video of the "Just Video" page while that page is shown, or
+    // null. It finds the video by its source, since WebViews older than Chromium 105 have no
+    // :has() selector.
+    private static final String ACTIVE_VIDEO = "(function () { var source = document"
+            + ".querySelector('.swiper-slide-active video > source[src$=\"" + VIDEO_FILE
+            + "\"]'); return source ? source.parentElement : null; })()";
 
     // Records each play, playing and pause of every video in the page, with the video's state
     // at that moment, in window.__videoEvents. At a pause it also records the frame that the

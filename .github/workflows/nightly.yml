@@ -79,7 +79,9 @@ jobs:
         run: |
           yarn install --frozen-lockfile
           yarn upgrade bloom-player@alpha
-          VERSION=$(node -p "require('bloom-player/package.json').version")
+          # A relative path: bloom-player's "exports" does not list ./package.json, so
+          # require('bloom-player/package.json') stops with ERR_PACKAGE_PATH_NOT_EXPORTED.
+          VERSION=$(node -p "require('./node_modules/bloom-player/package.json').version")
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           mkdir -p ../nightly-results
           printf '%s\n' "$VERSION" > ../nightly-results/bloom-player-version.txt

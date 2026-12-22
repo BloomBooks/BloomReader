@@ -44,17 +44,28 @@ jobs:
       # For the report's step timings, which come from the jobs API.
       actions: read
 
+    # Every action is pinned to the full commit sha of a release that was published at least 7 days
+    # before the pin was written, with that release's tag in a comment. A tag can be moved to other
+    # code, and a release of a compromised action is usually found and pulled within days, so a pin
+    # to a sha of a week-old release runs only code that others have already run. Before moving a
+    # pin, check the action's security advisories
+    # (https://github.com/advisories?query=type%3Areviewed+ecosystem%3Aactions) and its release
+    # notes. Resolve a tag's sha with `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`.
     steps:
-      - uses: actions/checkout@v7
+      # Nothing here pushes, so the job's token is not left in .git/config for the steps that run
+      # code from npm (yarn) and from the emulator action.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: temurin
           java-version: 17
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 20
           cache: yarn
@@ -102,7 +113,7 @@ jobs:
       - name: Run instrumented tests
         id: instrumented_tests
         if: ${{ !cancelled() && steps.kvm.outcome == 'success' }}
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 34
           target: google_apis
@@ -113,7 +124,7 @@ jobs:
 
       - name: Upload test results
         if: ${{ always() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nightly-test-results
           path: nightly-results/
@@ -124,7 +135,7 @@ jobs:
       # triage's first look.
       - name: Upload test reports
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-reports
           path: |

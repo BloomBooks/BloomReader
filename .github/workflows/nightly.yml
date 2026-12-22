@@ -1,0 +1,162 @@
+# Nightly build and full test run of Bloom Reader's master.
+#
+# A health check, not a release: it builds the alpha flavor (debug) with the latest bloom-player
+# alpha, as an alpha build from play-publish.yml would ship it, runs the JVM unit tests
+# (app/src/test) and runs the instrumented tests (app/src/androidTest) on an Android emulator. It
+# publishes nothing and needs no signing secrets. play-publish.yml runs only the unit tests, and only
+# on a push, so this is the only place the instrumented tests run on GitHub, and the place that
+# catches a test that starts failing without a change here: a new bloom-player alpha, a new Android
+# System WebView, a dependency.
+#
+# Started each night by the Greenhouse Supervisor bot
+# (`gh workflow run nightly.yml --repo BloomBooks/BloomReader --ref master -f post_report=true`).
+# There is no `schedule:` trigger: GitHub started scheduled runs of BloomBooks workflows hours late.
+# Anyone can also run it by hand with the Actions tab's "Run workflow" button.
+#
+# Every night is reported to Slack's #bloom-team-developers, pass or fail, in the same form as
+# BloomDesktop's and bloom-player's nightly reports (scripts/nightly-report.mjs composes it). The
+# Greenhouse finds that report by its link to the run, triages the run as
+# .claude/skills/nightly-triage/SKILL.md says, and posts what it found in the report's thread. So
+# this file keeps the name nightly.yml, and the report keeps its link to the run.
+
+name: Nightly Build and Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      post_report:
+        description: "Post report to Slack"
+        type: boolean
+        default: false
+
+# Don't stack nightlies: if a manual run overlaps the nightly one, let the first finish.
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  nightly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    permissions:
+      contents: read
+      # For the report's step timings, which come from the jobs API.
+      actions: read
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: yarn
+          cache-dependency-path: app/yarn.lock
+
+      # As play-publish.yml does for an alpha build: install, then take the latest bloom-player
+      # alpha, whose version goes into the report and into the results, for the triage's cards.
+      - name: Install the latest bloom-player alpha
+        id: bloom_player
+        working-directory: app
+        run: |
+          yarn install --frozen-lockfile
+          yarn upgrade bloom-player@alpha
+          VERSION=$(node -p "require('bloom-player/package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          mkdir -p ../nightly-results
+          printf '%s\n' "$VERSION" > ../nightly-results/bloom-player-version.txt
+          echo "Testing with bloom-player $VERSION"
+
+      - name: Build
+        id: build
+        run: ./gradlew copyBloomPlayerAssets assembleAlphaDebug assembleAlphaDebugAndroidTest
+
+      # Each suite writes the JUnit files of each try into nightly-results/<suite>/try-<n>, which is
+      # uploaded as the nightly-test-results artifact whatever happens: the triage reads which tests
+      # passed and failed there. scripts/nightly-suite.mjs runs the tests that failed once more, so
+      # that the report can name a test that passed only on a retry. The suites run even when the
+      # one before them failed, as long as the app built.
+      - name: Run unit tests
+        id: unit_tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: node scripts/nightly-suite.mjs unit nightly-results
+
+      # The emulator needs KVM, which ubuntu-latest has but does not open to the runner's user.
+      - name: Enable KVM
+        id: kvm
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # A Google APIs image, so that the emulator has the Android System WebView that bloom-player
+      # runs in.
+      - name: Run instrumented tests
+        id: instrumented_tests
+        if: ${{ !cancelled() && steps.kvm.outcome == 'success' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: node scripts/nightly-suite.mjs instrumented nightly-results
+
+      - name: Upload test results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-test-results
+          path: nightly-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # The Gradle test reports of a night that failed, and the instrumented tests' logcat, for the
+      # triage's first look.
+      - name: Upload test reports
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # A run posts only when post_report is ticked, as the nightly's is, so trying out this
+      # workflow cannot fill the channel with noise.
+      - name: Compose the nightly report
+        id: report_message
+        if: ${{ always() && inputs.post_report }}
+        env:
+          BUILD: ${{ steps.build.outcome }}
+          UNIT_TESTS: ${{ steps.unit_tests.outcome }}
+          INSTRUMENTED_TESTS: ${{ steps.instrumented_tests.outcome }}
+          BLOOM_PLAYER: ${{ steps.bloom_player.outputs.version }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          API_URL: ${{ github.api_url }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          # This job's name in the jobs API, which is its id when it has no name.
+          JOB_NAME: nightly
+        run: node scripts/nightly-report.mjs nightly-results
+
+      - name: Post the nightly report to Slack
+        if: ${{ always() && steps.report_message.outcome == 'success' }}
+        env:
+          BLOOM_SLACK_BOT_TOKEN: ${{ secrets.BLOOM_SLACK_BOT_TOKEN }}
+          CONTENT: ${{ steps.report_message.outputs.content }}
+        run: node scripts/nightly-report.mjs --post

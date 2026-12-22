@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.util.Log;
 
 import androidx.test.core.app.ActivityScenario;
+import androidx.test.espresso.ViewAction;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.filters.LargeTest;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -59,6 +60,12 @@ public class VideoFirstFrameTest {
     private static final String BOOK_ASSET_FOLDER = "signLanguageVideoBook";
     private static final String VIDEO_FILE = "eecf9d8b-9134-4180-b51e-21e98218bebb.mp4";
     private static final long WAIT_MS = 30000;
+    // How long the test waits for a swipe to turn the page before it takes the swipe as one that
+    // bloom-player missed. bloom-player marks the new page active as soon as it handles the
+    // swipe, so this only has to cover a slow moment of the device.
+    private static final long TURN_WAIT_MS = 10000;
+    // How many times the test swipes to turn one page while it moves through the book.
+    private static final int SWIPES_PER_TURN = 3;
     // How many times the test turns to the video page to catch the video while it waits on its
     // first frame, which lasts about a second.
     private static final int TRIES = 5;
@@ -85,6 +92,7 @@ public class VideoFirstFrameTest {
     private static final String ACTIVE_VIDEO = "(function () { var source = document"
             + ".querySelector('.swiper-slide-active video > source[src$=\"" + VIDEO_FILE
             + "\"]'); return source ? source.parentElement : null; })()";
+    private static final String ACTIVE_VIDEO_IS_SHOWN = "!!" + ACTIVE_VIDEO;
 
     // Records each play, playing and pause of every video in the page, with the video's state
     // at that moment, in window.__videoEvents. At a pause it also records the frame that the
@@ -133,6 +141,19 @@ public class VideoFirstFrameTest {
     private static final String COVER_IS_SHOWN =
             "!!document.querySelector('.swiper-slide-active .outsideFrontCover')";
 
+    // A script expression for the id of the page that the reader shows.
+    private static final String ACTIVE_PAGE_ID =
+            "document.querySelector('.swiper-slide-active .bloom-page').id";
+
+    // A script expression that is true once the page turn has finished: the active page has slid
+    // all the way into its place in the swiper's box. bloom-player marks a page active as soon as
+    // a swipe turns to it, and slides it into place after that.
+    private static final String PAGE_TURN_FINISHED = "(function () {"
+            + " var slide = document.querySelector('.swiper-slide-active');"
+            + " if (!slide) return false;"
+            + " var box = slide.parentElement.parentElement.getBoundingClientRect();"
+            + " return Math.abs(slide.getBoundingClientRect().left - box.left) < 1; })()";
+
     private ActivityScenario<ReaderActivity> scenario;
     // The device's own value of the full-screen notice setting, which tearDown puts back.
     private String originalImmersiveNoticeSetting;
@@ -166,12 +187,10 @@ public class VideoFirstFrameTest {
 
         StringBuilder misses = new StringBuilder();
         for (int attempt = 1; attempt <= TRIES; attempt++) {
-            if (attempt > 1) {
-                // Turning back makes bloom-player show the video page anew when the test turns
-                // to it again, so that it pauses the video on its first frame again.
-                onView(withId(R.id.bloom_player)).perform(swipeRight());
-                waitFor("the page before the video page", "!" + ACTIVE_VIDEO);
-            }
+            // Turning back from the video page makes bloom-player show it anew when the test
+            // turns to it again, so that it pauses the video on its first frame again. After a
+            // swipe that turned no page, the reader already shows the page before it.
+            turnBackFromTheVideoPage();
             // The video's events from here on are those of this visit to its page.
             int sinceEvent = Integer.parseInt(
                     runScript("return '' + window.__videoEvents.length;"));
@@ -181,7 +200,14 @@ public class VideoFirstFrameTest {
             // and plays. Which of them fell while it waited is known only afterwards, from the
             // times of the video's events.
             List<Shot> shots = takeShots(SHOOT_MS);
-            waitFor("the video page", "!!" + ACTIVE_VIDEO);
+            if (!becomesTrue(ACTIVE_VIDEO_IS_SHOWN, TURN_WAIT_MS)) {
+                // bloom-player missed the swipe. The screenshots show no visit to the video
+                // page, so the attempt is lost, and the next one swipes again.
+                misses.append(" attempt ").append(attempt)
+                        .append(": the swipe to the video page turned no page;");
+                waitFor("the page before the video page in its place", PAGE_TURN_FINISHED);
+                continue;
+            }
             JSONArray events = new JSONArray(runScript(
                     "return JSON.stringify(window.__videoEvents.slice(" + sinceEvent + ")"
                     + "  .filter(function (e) { return e.file === '" + VIDEO_FILE + "'; }));"));
@@ -298,18 +324,37 @@ public class VideoFirstFrameTest {
     // one page.
     private void turnToThePageBeforeTheVideo() {
         for (int page = 0; page < 10; page++) {
-            if (runScript("return '' + !!" + ACTIVE_VIDEO + ";").equals("true")) {
-                onView(withId(R.id.bloom_player)).perform(swipeRight());
-                waitFor("the page before the video page", "!" + ACTIVE_VIDEO);
+            if (turnBackFromTheVideoPage())
                 return;
-            }
-            String before = runScript("return '' + document.querySelector("
-                    + "'.swiper-slide-active .bloom-page').id;");
-            onView(withId(R.id.bloom_player)).perform(swipeLeft());
-            waitFor("the next page", "document.querySelector("
-                    + "'.swiper-slide-active .bloom-page').id !== '" + before + "'");
+            String before = runScript("return '' + " + ACTIVE_PAGE_ID + ";");
+            turnPage(swipeLeft(), "the next page", ACTIVE_PAGE_ID + " !== '" + before + "'");
         }
         fail("The reader never showed the \"Just Video\" page");
+    }
+
+    // When the reader shows the video page, turns back to the page before it, and says whether
+    // it did.
+    private boolean turnBackFromTheVideoPage() {
+        if (!isTrue(ACTIVE_VIDEO_IS_SHOWN))
+            return false;
+        turnPage(swipeRight(), "the page before the video page", "!" + ACTIVE_VIDEO_IS_SHOWN);
+        return true;
+    }
+
+    // Swipes (swipeLeft for the next page, swipeRight for the previous one) until the reader
+    // shows the page that the condition (a script expression) is true of, and waits until that
+    // page turn has finished. bloom-player can miss a swipe that comes while the device is slow, so a swipe
+    // that turned no page is made again, up to SWIPES_PER_TURN swipes in all.
+    private void turnPage(ViewAction swipeAction, String what, String condition) {
+        for (int swipe = 1; swipe <= SWIPES_PER_TURN; swipe++) {
+            onView(withId(R.id.bloom_player)).perform(swipeAction);
+            if (becomesTrue(condition, TURN_WAIT_MS)) {
+                waitFor(what + " in its place", PAGE_TURN_FINISHED);
+                return;
+            }
+            Log.i("VideoFirstFrameTest", "swipe " + swipe + " to " + what + " turned no page");
+        }
+        fail("The reader never showed " + what + " after " + SWIPES_PER_TURN + " swipes");
     }
 
     // Where the video's picture is drawn on the screen, in the pixels of a Shot (the screen's,
@@ -419,23 +464,35 @@ public class VideoFirstFrameTest {
                 .get();
     }
 
-    // Waits until the condition (a script expression) is true in bloom-player's page.
-    private void waitFor(String what, String condition) {
-        long deadline = System.currentTimeMillis() + WAIT_MS;
+    // Whether the condition (a script expression) is true in bloom-player's page now.
+    private boolean isTrue(String condition) {
+        return onWebView(withId(R.id.bloom_player))
+                .perform(script("return " + condition + ";", castOrDie(Boolean.class)))
+                .get();
+    }
+
+    // Waits up to the given time for the condition (a script expression) to be true in
+    // bloom-player's page, and says whether it became true.
+    private boolean becomesTrue(String condition, long forMs) {
+        long deadline = System.currentTimeMillis() + forMs;
         while (true) {
             try {
-                if (onWebView(withId(R.id.bloom_player))
-                        .perform(script("return " + condition + ";", castOrDie(Boolean.class)))
-                        .get())
-                    return;
+                if (isTrue(condition))
+                    return true;
             } catch (RuntimeException e) {
                 // Until the WebView has a page, Espresso-Web cannot run a script in it.
                 if (System.currentTimeMillis() > deadline)
                     throw e;
             }
             if (System.currentTimeMillis() > deadline)
-                fail("The reader never showed " + what);
+                return false;
             AndroidTestHelper.sleep(250);
         }
+    }
+
+    // Waits until the condition (a script expression) is true in bloom-player's page.
+    private void waitFor(String what, String condition) {
+        if (!becomesTrue(condition, WAIT_MS))
+            fail("The reader never showed " + what);
     }
 }

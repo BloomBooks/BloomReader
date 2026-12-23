@@ -141,6 +141,13 @@ public class VideoFirstFrameTest {
             + "});"
             + "return true;";
 
+    // A script that returns the first error (code and message) that the "Just Video" page's video
+    // has reported since the book opened, or '' when it has reported none.
+    private static final String VIDEO_ERROR_SINCE_THE_BOOK_OPENED =
+            "var errors = window.__videoEvents.filter(function (e) {"
+            + "  return e.file === '" + VIDEO_FILE + "' && e.type === 'error'; });"
+            + "return errors.length ? errors[0].error || 'no error code' : '';";
+
     // A script expression that is true while the reader shows the front cover.
     private static final String COVER_IS_SHOWN =
             "!!document.querySelector('.swiper-slide-active .outsideFrontCover')";
@@ -209,13 +216,14 @@ public class VideoFirstFrameTest {
             JSONArray events = new JSONArray(runScript(
                     "return JSON.stringify(window.__videoEvents.slice(" + sinceEvent + ")"
                     + "  .filter(function (e) { return e.file === '" + VIDEO_FILE + "'; }));"));
-            String videoError = videoError(events);
-            if (videoError != null) {
-                // The device's video decoder failed during this visit: on the emulator, its codec
-                // service can die. The browser then reports a decode error and pauses the video
-                // before it has a frame, so this visit cannot show the frame, whatever
+            String videoError = runScript(VIDEO_ERROR_SINCE_THE_BOOK_OPENED);
+            if (!videoError.isEmpty()) {
+                // The device's video decoder failed since the book opened: on the emulator, its
+                // codec service can die. The browser then reports a decode error and pauses the
+                // video before it has a frame, so a visit cannot show the frame, whatever
                 // bloom-player does. The video keeps its error on every later visit to its page,
-                // so the next attempt starts from the book opened again.
+                // even when the error came while the test first turned past it, so the next
+                // attempt starts from the book opened again.
                 misses.append(" attempt ").append(attempt)
                         .append(": the video reported an error (").append(videoError)
                         .append("): ").append(events).append(";");
@@ -305,17 +313,6 @@ public class VideoFirstFrameTest {
                             + event.getString("frameError"));
                 return event;
             }
-        }
-        return null;
-    }
-
-    // The error that the video reported during the events of a visit to its page (code and
-    // message), or null when it reported none.
-    private static String videoError(JSONArray events) throws JSONException {
-        for (int i = 0; i < events.length(); i++) {
-            JSONObject event = events.getJSONObject(i);
-            if (event.getString("type").equals("error"))
-                return event.optString("error", "no error code");
         }
         return null;
     }

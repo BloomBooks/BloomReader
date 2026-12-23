@@ -157,11 +157,11 @@ up; the comment names the person whom this takes off the card.
 One cause can break several tests at once; give them one card and list each test on its
 `**Test:**` line.
 
-**A card that had been accepted is accepted no longer.** When you comment on, tag or reopen a card
-whose Bot Recommendation is "Live with for now", or whose Kanban Board is "Issues We'll Live With
-for now", because its failure failed the nightly, clear Bot Recommendation and, when it is on that
-board, move it to the current sprint of the Bloom Kanban board (step 4), with one POST to
-`/issues/<id>`, and say so in the comment.
+**A card that fails the nightly is no longer one to live with or close.** When you comment on, tag
+or reopen a card whose Bot Recommendation is "Live with for now" or "Close", or whose Kanban Board
+is "Issues We'll Live With for now", because its failure failed the nightly, clear Bot
+Recommendation and, when it is on that board, move it to the current sprint of the Bloom Kanban
+board (step 4), with one POST to `/issues/<id>`, and say so in the comment.
 
 A first look means about one level down, no deeper: the exception and the source line from the
 `<failure>` text, plus the test's report and logcat from `test-reports`:

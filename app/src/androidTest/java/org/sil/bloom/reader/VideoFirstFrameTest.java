@@ -94,10 +94,12 @@ public class VideoFirstFrameTest {
             + "\"]'); return source ? source.parentElement : null; })()";
     private static final String ACTIVE_VIDEO_IS_SHOWN = "!!" + ACTIVE_VIDEO;
 
-    // Records each play, playing and pause of every video in the page, with the video's state
-    // at that moment, in window.__videoEvents. At a pause it also records the frame that the
-    // video holds, as the average color of each cell of a GRID_COLUMNS x GRID_ROWS grid, from
-    // the video's own decoder: what the screen should show there.
+    // Records each play, playing, pause and error of every video in the page, with the video's
+    // state at that moment, in window.__videoEvents. At an error it also records the error's
+    // code and message. At a pause it
+    // also records the frame that the video holds, as the average color of each cell of a
+    // GRID_COLUMNS x GRID_ROWS grid, from the video's own decoder: what the screen should show
+    // there.
     private static final String RECORD_VIDEO_EVENTS =
             "if (window.__videoEvents) return true;"
             + "var events = []; window.__videoEvents = events;"
@@ -120,7 +122,7 @@ public class VideoFirstFrameTest {
             + "    }"
             + "  return cells;"
             + "};"
-            + "['play', 'playing', 'pause'].forEach(function (type) {"
+            + "['play', 'playing', 'pause', 'error'].forEach(function (type) {"
             + "  document.addEventListener(type, function (ev) {"
             + "    var video = ev.target;"
             + "    if (!(video instanceof HTMLVideoElement)) return;"
@@ -128,6 +130,8 @@ public class VideoFirstFrameTest {
             + "      file: (video.currentSrc || '').split('/').pop(),"
             + "      muted: video.muted, readyState: video.readyState,"
             + "      currentTime: video.currentTime, at: Date.now() };"
+            + "    if (type === 'error' && video.error)"
+            + "      event.error = video.error.code + ' ' + video.error.message;"
             + "    if (type === 'pause') {"
             + "      try { event.frame = frameGrid(video); }"
             + "      catch (e) { event.frameError = '' + e; }"
@@ -177,13 +181,7 @@ public class VideoFirstFrameTest {
                 "Sign Language Video Book.bloompub");
         Intent intent = new Intent(targetContext, ReaderActivity.class);
         intent.putExtra("bookPath", book.getAbsolutePath());
-        scenario = ActivityScenario.launch(intent);
-
-        waitFor("the front cover", COVER_IS_SHOWN);
-        runScript(RECORD_VIDEO_EVENTS);
-        // bloom-player ignores a page turn in the first moments after it shows a book.
-        AndroidTestHelper.sleep(1000);
-        turnToThePageBeforeTheVideo();
+        openTheBookAtThePageBeforeTheVideo(intent);
 
         StringBuilder misses = new StringBuilder();
         for (int attempt = 1; attempt <= TRIES; attempt++) {
@@ -211,6 +209,22 @@ public class VideoFirstFrameTest {
             JSONArray events = new JSONArray(runScript(
                     "return JSON.stringify(window.__videoEvents.slice(" + sinceEvent + ")"
                     + "  .filter(function (e) { return e.file === '" + VIDEO_FILE + "'; }));"));
+            String videoError = videoError(events);
+            if (videoError != null) {
+                // The device's video decoder failed during this visit: on the emulator, its codec
+                // service can die. The browser then reports a decode error and pauses the video
+                // before it has a frame, so this visit cannot show the frame, whatever
+                // bloom-player does. The video keeps its error on every later visit to its page,
+                // so the next attempt starts from the book opened again.
+                misses.append(" attempt ").append(attempt)
+                        .append(": the video reported an error (").append(videoError)
+                        .append("): ").append(events).append(";");
+                if (attempt < TRIES) {
+                    scenario.close();
+                    openTheBookAtThePageBeforeTheVideo(intent);
+                }
+                continue;
+            }
             JSONObject firstPause = firstFramePause(events);
             if (firstPause == null) {
                 misses.append(" attempt ").append(attempt)
@@ -295,6 +309,17 @@ public class VideoFirstFrameTest {
         return null;
     }
 
+    // The error that the video reported during the events of a visit to its page (code and
+    // message), or null when it reported none.
+    private static String videoError(JSONArray events) throws JSONException {
+        for (int i = 0; i < events.length(); i++) {
+            JSONObject event = events.getJSONObject(i);
+            if (event.getString("type").equals("error"))
+                return event.optString("error", "no error code");
+        }
+        return null;
+    }
+
     // The last screenshot that Android took wholly while the video waited on the frame that
     // firstPause holds: after that pause, and before the video's next event (its real start),
     // with a margin on each side for the screen to catch up. Null when there is none.
@@ -318,6 +343,17 @@ public class VideoFirstFrameTest {
                 found = shot;
         }
         return found;
+    }
+
+    // Opens the book in the reader, starts recording the events of its videos, and turns to the
+    // page before the "Just Video" page.
+    private void openTheBookAtThePageBeforeTheVideo(Intent intent) {
+        scenario = ActivityScenario.launch(intent);
+        waitFor("the front cover", COVER_IS_SHOWN);
+        runScript(RECORD_VIDEO_EVENTS);
+        // bloom-player ignores a page turn in the first moments after it shows a book.
+        AndroidTestHelper.sleep(1000);
+        turnToThePageBeforeTheVideo();
     }
 
     // Turns pages from the cover until the reader shows the "Just Video" page, and then back
